@@ -21,7 +21,7 @@ export const creators = [
   {
     id: 'birch', name: 'Birch Vice', handle: 'birchvice', kind: 'Snowmen',
     city: 'Berlin', lat: 52.52, lon: 13.40, temp: 0, mass: 54, override: null,
-    sheet: 'men-a', column: 2, afterDark: true, likes: 3377, ago: '1h',
+    sheet: 'men-a', column: 2, mirrorPortrait: true, afterDark: true, likes: 3377, ago: '1h',
     bio: 'Berlin nights, black ice dress code. The bouncer checks your carrot at the door.',
     art: 'Snowman in goggles and a black buckled coat trimmed with evergreen sprigs and bells',
     teaser: 'Dress code: black ice', caption: 'Leave your skis at the door. Keep the jingle bells on.',
@@ -48,7 +48,7 @@ export const creators = [
   {
     id: 'slush', name: 'Slush Daddy', handle: 'slushdaddy', kind: 'Snowmen',
     city: 'Zürich', lat: 47.38, lon: 8.54, temp: -1, mass: 69, override: null,
-    sheet: 'men-a', column: 1, likes: 2210, ago: '9h',
+    sheet: 'men-a', column: 1, mirrorPortrait: true, likes: 2210, ago: '9h',
     bio: 'Après-ski royalty. Goggle collector. The vest stays open until the lift closes.',
     art: 'Snowman with sculpted snow abs, blue ski goggles and thick branch arms',
     teaser: 'Goggles after dark', caption: 'The vest stays open until the lift closes.',
@@ -102,7 +102,7 @@ export const creators = [
   {
     id: 'neve', name: 'Neve Noir', handle: 'nevenoir', kind: 'Snowmen',
     city: 'Chamonix', lat: 45.92, lon: 6.87, temp: -3, mass: 79, override: null,
-    sheet: 'night-at-the-lodge', column: 1, likes: 1722, ago: '12h',
+    sheet: 'night-at-the-lodge', column: 1, mirrorPortrait: true, likes: 1722, ago: '12h',
     bio: 'Window tables only. I like to watch the snow fall on everyone else.',
     art: 'Snowman with coal stubble in a black beret and houndstooth scarf at a nighttime chalet',
     teaser: 'The late sitting', caption: 'A table by the window, please. I like to watch the snow.',

@@ -31,12 +31,26 @@ const state = loadState();
 let filter = 'All';
 let activeList = 'feed';
 const listLabels = { feed: 'Home', creators: 'Creators', passes: 'My passes', rank: 'Leaderboard' };
-const albumPhotos = [
+const snowwomenPhotos = [
   { title: 'Over the shoulder', pose: 'looking back over her shoulder on a chalet bed' },
   { title: 'Pillow talk', pose: 'resting on her elbows with her snow boots in the air' },
   { title: 'By the wall', pose: 'glancing sideways with both branch hands against the wall' },
   { title: 'One more look', pose: 'reclining with a knee raised and her arms overhead' }
 ];
+const snowmenPhotos = [
+  { title: 'Over the shoulder', pose: 'looking back from a shirtless pose with his snow shoulders lit from the side' },
+  { title: 'Low rise', pose: 'facing the camera in low-rise jeans with a branch hand at the front' },
+  { title: 'In the doorway', pose: 'leaning shirtless in a doorway with a branch arm raised' },
+  { title: 'Edge of the bed', pose: 'sitting in trousers with elbows on his knees, looking straight ahead' }
+];
+const mirrorPhoto = { title: 'Mirror check', pose: 'standing by a mirror holding a towel at his waist' };
+const snowmenMirrorPhotos = [snowmenPhotos[0], snowmenPhotos[1], mirrorPhoto, snowmenPhotos[3]];
+
+function photosFor(creator) {
+  if (creator.kind === 'Snowwomen') return snowwomenPhotos;
+  return creator.mirrorPortrait ? snowmenMirrorPhotos : snowmenPhotos;
+}
+
 let heatPreview = false;
 let noticeTimer;
 
@@ -110,7 +124,6 @@ function art(creator, variant, label = true, { reveal = false } = {}) {
 }
 
 const afterDarkChip = creator => (creator.afterDark ? '<span class="chip after-dark">After Dark</span>' : '');
-const hasAlbum = creator => creator.kind === 'Snowwomen';
 
 function avatar(creator, size = '') {
   return `<span class="avatar-ring ${mood(creator)} ${size}">${art(creator, 'avatar', false)}</span>`;
@@ -172,7 +185,7 @@ function lockedPost(creator) {
           <div class="vault-overlay">
             <span class="vault-lock">${icon('lock')}</span>
             <p class="vault-title">${creator.locked}</p>
-            <p class="vault-meta">${icon('image')} ${hasAlbum(creator) ? '5 photos' : '1 photo'} · Subscribe to see this post</p>
+            <p class="vault-meta">${icon('image')} 5 photos · Subscribe to see this set</p>
             <button type="button" class="pill" data-action="subscribe" data-creator="${creator.id}">Unlock with a free pass</button>
           </div>
         </div>`}
@@ -185,11 +198,11 @@ function columnHeader(title, extra = '') {
 }
 
 // Chalet set: one post per photo, cut from a 2×2 album sheet.
-function albumPosts(creator) {
+function albumPosts(creator, photos) {
   const label = isMelted(creator) ? 'Before the melt' : 'Members only';
-  return albumPhotos.map(({ title, pose }, index) => `<article class="post album-post" style="--i:${index + 1}">
+  return photos.map(({ title, pose }, index) => `<article class="post album-post" style="--i:${index + 1}">
     <header class="post-head">${byline(creator)}<span class="post-meta"><span class="chip members">${icon(isMelted(creator) ? 'image' : 'unlock')}${label}</span></span></header>
-    <p class="post-text"><strong>${title}.</strong> Chalet set, photo ${index + 1} of ${albumPhotos.length}.</p>
+    <p class="post-text"><strong>${title}.</strong> Chalet set, photo ${index + 1} of ${photos.length}.</p>
     <div class="media">${sheetTile(`albums/${creator.id}`, 2, index % 2, Math.floor(index / 2), 1.5, 'post-art album-art', `role="img" aria-label="${creator.name} ${pose}"`)}</div>
   </article>`).join('');
 }
@@ -226,8 +239,8 @@ function feed() {
 function profile(creator) {
   const melted = isMelted(creator);
   const subscribed = isSubscribed(creator);
-  const album = hasAlbum(creator) && (melted || subscribed);
-  const postCount = (melted ? 1 : 2) + (album ? albumPhotos.length : 0);
+  const photos = melted || subscribed ? photosFor(creator) : [];
+  const postCount = (melted ? 1 : 2) + photos.length;
   return `<section class="profile" aria-labelledby="page-title">
     <div class="cover">
       ${art(creator, 'cover-art', false)}
@@ -252,7 +265,7 @@ function profile(creator) {
       </div>`}
     </div>
     <div class="profile-tabs" role="presentation"><span aria-current="true">${postCount} ${postCount === 1 ? 'post' : 'posts'}</span></div>
-    <div class="stream">${melted ? post(creator) : lockedPost(creator)}${album ? albumPosts(creator) : ''}${melted ? '' : post(creator, 1) + mediaCards(creator)}</div>
+    <div class="stream">${melted ? post(creator) : lockedPost(creator)}${albumPosts(creator, photos)}${melted ? '' : post(creator, 1) + mediaCards(creator)}</div>
   </section>`;
 }
 

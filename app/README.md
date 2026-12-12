@@ -15,13 +15,13 @@ Design context (audience, tone, palette, fonts) lives in [`../.impeccable.md`](.
 
 ## Creators and portraits
 
-Fourteen creators: seven snowmen and seven snowwomen. **Creators** in the navigation shows them all. On Home, the **After Dark** filter finds Birch Vice and Madame Rime. Subscribing unlocks each creator’s accessory reveal and, for snowwomen, four chalet photos posted one by one. Coco Flurry has melted, so her photos are public.
+Fourteen creators: seven snowmen and seven snowwomen. **Creators** in the navigation shows them all. On Home, the **After Dark** filter finds Birch Vice and Madame Rime. Subscribing unlocks each creator’s accessory reveal and four chalet photos posted one by one. Coco Flurry has melted, so her photos are public.
 
 Each profile has a snow globe. **Shake globe** is free, and tipping shakes it too. The motion respects reduced-motion settings.
 
 Portraits live in `portraits/`. Each sheet puts public looks on the top row and reveals on the bottom. A creator’s `sheet` and `column` in `creators.js` choose the tile. The sheets in `portraits/albums/` each hold four photos in a 2×2 grid.
 
-[See all 14 creators](all-creators-preview.webp) · [Preview the After Dark feed](after-dark-preview.webp) · [Preview a snow globe profile](snow-globe-preview.webp) · [Preview Coco’s archive](coco-archive-preview.webp)
+[See all 14 creators](all-creators-preview.webp) · [Preview the After Dark feed](after-dark-preview.webp) · [Preview a snow globe profile](snow-globe-preview.webp) · [Preview Coco’s archive](coco-archive-preview.webp) · [See Big Drift’s chalet set](portraits/albums/drift.webp)
 
 ## Add a media post
 
