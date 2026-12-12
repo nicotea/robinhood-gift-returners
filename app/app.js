@@ -1,12 +1,19 @@
 const app = document.querySelector('#app');
 const notice = document.querySelector('#notice');
+const photoViewer = document.querySelector('#photo-viewer');
 const storageKey = 'only-flakes-app-design-v1';
 const initial = { balance: 30, passes: [], tips: {} };
 const state = loadState();
 let filter = 'All';
-let activeList = 'creators';
+let activeList = 'feed';
 let noticeTimer;
 const listLabels = { creators: 'Creators', feed: 'Feed', passes: 'My passes', rank: 'Leaderboard' };
+const albumPhotos = [
+  { title: 'Over the shoulder', pose: 'looking back over her shoulder on a chalet bed' },
+  { title: 'Pillow talk', pose: 'resting on her elbows with her snow boots in the air' },
+  { title: 'By the wall', pose: 'glancing sideways with both branch hands against the wall' },
+  { title: 'One more look', pose: 'reclining with a knee raised and her arms overhead' }
+];
 
 function loadState() {
   try {
@@ -30,7 +37,7 @@ function drawIcons() {
 }
 
 function mass(creator) {
-  return Math.min(100, creator.mass + (state.tips[creator.id] ?? 0));
+  return creator.mass === 0 ? 0 : Math.min(100, creator.mass + (state.tips[creator.id] ?? 0));
 }
 
 function weather(creator) {
@@ -45,8 +52,8 @@ function meter(creator, scope) {
   return `<div class="meter"><label for="${id}"><span>Snow remaining</span><strong>${value}%</strong></label><meter id="${id}" min="0" max="100" value="${value}"></meter></div>`;
 }
 
-function portrait(creator, style, reveal = false) {
-  if (creator.mass === 0) return `<div class="portrait melted-art ${style}" role="img" aria-label="Melted snowperson, a puddle with a carrot"><span aria-hidden="true">🥕</span></div>`;
+function portrait(creator, style, { reveal = false, archive = false } = {}) {
+  if (creator.mass === 0 && !archive) return `<div class="portrait melted-art ${style}" role="img" aria-label="Melted snowperson, a puddle with a carrot"><span aria-hidden="true">🥕</span></div>`;
   // Each sheet has equal-width portraits, with public looks above the reveals.
   const columns = creator.sheet.endsWith('-a') ? 4 : 3;
   const x = (creator.column * 100) / (columns - 1);
@@ -69,10 +76,10 @@ function post(creator) {
       <div class="post-copy">
         ${creator.afterDark ? '<p class="after-dark">After Dark</p>' : ''}
         <h2>${melted ? 'Gone but not forgotten.' : creator.teaser}</h2>
-        <p>${melted ? 'Coco Flurry is officially a puddle.' : creator.caption}</p>
+        <p>${melted ? `${creator.name} is officially a puddle. Her photos are still in the archive.` : creator.caption}</p>
         ${melted ? '' : `<p class="post-type">${icon(subscribed ? 'ticket' : 'lock')} ${subscribed ? 'Members-only post unlocked' : 'Members-only post available'}</p>`}
         <div class="actions">
-          <a class="button ${melted ? 'secondary' : ''}" href="#creator/${creator.id}">View profile ${icon('arrow')}</a>
+          <a class="button ${melted ? 'secondary' : ''}" href="#creator/${creator.id}">${melted ? 'View archive' : 'View profile'} ${icon('arrow')}</a>
           ${melted ? '' : tipButton(creator)}
         </div>
       </div>
@@ -90,7 +97,7 @@ function meltPanel() {
   return `<aside class="sidebar" aria-labelledby="melt-title"><section class="panel">
     <h2 id="melt-title">Melt-o-Meter</h2>
     <p>Demo weather · Snowballs slow melting</p>
-    <div class="meter-list">${creators.slice(0, 4).map(creator => `<div class="weather-row">
+    <div class="meter-list">${creators.filter((creator, index) => index < 4 || creator.mass === 0).map(creator => `<div class="weather-row">
       <a href="#creator/${creator.id}">${mini(creator)}</a>${weather(creator)}${meter(creator, 'sidebar')}
     </div>`).join('')}</div>
     <a class="sidebar-link" href="#rank">See leaderboard ${icon('arrow')}</a>
@@ -118,19 +125,37 @@ function gallery() {
       <h2 id="gallery-${kind.toLowerCase()}">${kind}</h2>
       <ul class="creator-grid">${creators.filter(creator => creator.kind === kind).map(creator => `
         <li><a class="creator-card" href="#creator/${creator.id}">
-          ${portrait(creator, 'card-portrait')}
+          ${portrait(creator, 'card-portrait', { archive: true })}
           <div class="card-label">
             <h3>${creator.name}</h3>
-            ${creator.afterDark ? '<span class="after-dark">After Dark</span>' : `<p>${creator.city}</p>`}
+            ${creator.mass === 0 ? '<span class="weather melted">Melted</span>' : creator.afterDark ? '<span class="after-dark">After Dark</span>' : `<p>${creator.city}</p>`}
           </div>
         </a></li>`).join('')}</ul>
     </section>`).join('')}
   </article>`;
 }
 
+function albumPhoto(creator, index) {
+  const x = (index % 2) * 100;
+  const y = Math.floor(index / 2) * 100;
+  const label = `${creator.name} ${albumPhotos[index].pose}`;
+  return `<div class="portrait album-portrait" role="img" aria-label="${label}" style="--ratio:1.5;--columns:2;--x:${x}%;--y:${y}%;--sheet:url(portraits/albums/${creator.id}.webp)"><span class="portrait-tile" aria-hidden="true"></span></div>`;
+}
+
+function photoAlbum(creator) {
+  return `<section class="panel photo-album" aria-labelledby="album-title">
+    <div class="album-header"><h2 id="album-title">${creator.mass === 0 ? 'Before the melt' : 'Chalet photo set'}</h2><p>4 photos</p></div>
+    <div class="album-grid">${albumPhotos.map(({ title }, index) => `<button type="button" class="album-photo" data-action="photo" data-creator="${creator.id}" data-index="${index}" aria-label="Enlarge ${title}">
+      ${albumPhoto(creator, index)}
+      <span>${title}</span>
+    </button>`).join('')}</div>
+  </section>`;
+}
+
 function profile(creator) {
   const melted = creator.mass === 0;
   const subscribed = state.passes.includes(creator.id);
+  const hasAlbum = creator.kind === 'Snowwomen';
   return `<div class="layout"><div class="main-column">
     <a class="back" href="#${activeList}">← ${listLabels[activeList]}</a>
     <section class="profile">
@@ -150,10 +175,11 @@ function profile(creator) {
     ${melted ? '' : `<section class="panel premium ${subscribed ? 'unlocked' : ''}" aria-labelledby="premium-title">
       <div class="premium-copy">
         <div class="premium-icon">${icon(subscribed ? 'ticket' : 'lock')}</div>
-        <div><h2 id="premium-title" tabindex="-1">${creator.locked}</h2><p>${subscribed ? creator.reveal : 'Subscribe to see the second portrait.'}</p></div>
+        <div><h2 id="premium-title" tabindex="-1">${creator.locked}</h2><p>${subscribed ? creator.reveal : hasAlbum ? 'Subscribe to see the reveal and four more photos.' : 'Subscribe to see the second portrait.'}</p></div>
       </div>
-      ${subscribed ? portrait(creator, 'reveal-art', true) : ''}
+      ${subscribed ? portrait(creator, 'reveal-art', { reveal: true }) : ''}
     </section>`}
+    ${hasAlbum && (melted || subscribed) ? photoAlbum(creator) : ''}
   </div>${meltPanel()}</div>`;
 }
 
@@ -205,7 +231,7 @@ function shakeGlobe() {
 function render() {
   const [page, handle] = location.hash.slice(1).split('/');
   const creator = page === 'creator' && creators.find(item => item.id === handle);
-  if (!creator) activeList = Object.hasOwn(listLabels, page) ? page : 'creators';
+  if (!creator) activeList = Object.hasOwn(listLabels, page) ? page : 'feed';
   for (const link of document.querySelectorAll('[data-nav]')) {
     if (link.dataset.nav === activeList) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -248,6 +274,13 @@ app.addEventListener('click', event => {
     announce(`You shook ${creator.name}’s globe.`);
     return;
   }
+  if (action === 'photo' && creator) {
+    const index = Number(button.dataset.index);
+    document.querySelector('#photo-title').textContent = `${creator.name} · ${albumPhotos[index].title}`;
+    document.querySelector('#photo-viewer-image').innerHTML = albumPhoto(creator, index);
+    photoViewer.showModal();
+    return;
+  }
   if (!creator || creator.mass === 0) return;
   if (action === 'tip' && state.balance > 0 && mass(creator) < 100) {
     state.balance -= 1;
@@ -272,6 +305,7 @@ app.addEventListener('click', event => {
 });
 
 addEventListener('hashchange', () => {
+  if (photoViewer.open) photoViewer.close();
   render();
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });

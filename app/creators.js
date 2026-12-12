@@ -28,6 +28,13 @@ const creators = [
     locked: 'The midnight fitting', reveal: 'Cape off. Red harness on. The candy-striped crop came with two tiny stockings.'
   },
   {
+    id: 'coco', name: 'Coco Flurry', handle: 'cocoflurry', kind: 'Snowwomen',
+    city: 'Dubai', temp: 26, mass: 0, sheet: 'night-at-the-lodge', column: 0,
+    art: 'Snowwoman with copper glasses and a faux-fur bolero at an indoor ski lodge',
+    teaser: 'Indoor snow only', caption: 'The moment I step through those doors, it’s over.',
+    locked: 'Bolero by the door', reveal: 'The bolero can wait here. The copper shades are coming with me.'
+  },
+  {
     id: 'slush', name: 'Slush Daddy', handle: 'slushdaddy', kind: 'Snowmen',
     city: 'Zürich', temp: -1, mass: 69, sheet: 'men-a', column: 1,
     art: 'Snowman with sculpted snow abs, blue ski goggles and thick branch arms',
@@ -61,13 +68,6 @@ const creators = [
     art: 'Snowman in a black cowboy hat and a burgundy poncho at a snowy ranch',
     teaser: 'High noon, low temperature', caption: 'The last one to the cabin shovels the porch.',
     locked: 'Poncho at the post', reveal: 'I left the poncho on the hitching post. The hat stays.'
-  },
-  {
-    id: 'coco', name: 'Coco Flurry', handle: 'cocoflurry', kind: 'Snowwomen',
-    city: 'Dubai', temp: 26, mass: 9, sheet: 'night-at-the-lodge', column: 0,
-    art: 'Snowwoman with copper glasses and a faux-fur bolero at an indoor ski lodge',
-    teaser: 'Indoor snow only', caption: 'The moment I step through those doors, it’s over.',
-    locked: 'Bolero by the door', reveal: 'The bolero can wait here. The copper shades are coming with me.'
   },
   {
     id: 'powder', name: 'Powder Princess', handle: 'powderprincess', kind: 'Snowwomen',
