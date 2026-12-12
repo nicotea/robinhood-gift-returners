@@ -1,0 +1,233 @@
+[
+  {
+    "id": "geneva",
+    "name": "Coco Corniche",
+    "handle": "cococorniche",
+    "city": "Geneva",
+    "lat": 46.2,
+    "lon": 6.14,
+    "temp": 2,
+    "kind": "snowwoman",
+    "hat": "beret",
+    "scarf": "#a73f49",
+    "buttons": 3,
+    "persona": "Lakeside couturier",
+    "bio": "Coco tailors scarves on the lakeshore. Her winter collection has a very firm expiry date.",
+    "sky": "#b8d8d3",
+    "ridge": "#699a91",
+    "moods": {
+      "flirty": "The lake is frozen. My guest list is open.",
+      "desperate": "My beret is sliding. I call it couture.",
+      "melting": "The spring collection is mostly water."
+    },
+    "posts": [
+      {
+        "type": "video",
+        "src": "assets/video/lakeshore.mp4",
+        "poster": "assets/img/lakeshore.jpg",
+        "text": "Snowfall on the lakeshore"
+      },
+      {
+        "type": "text",
+        "text": "Beret tilted at a daring angle.",
+        "subscribersOnly": true
+      }
+    ],
+    "intro": {
+      "src": "assets/video/lakeshore.mp4",
+      "poster": "assets/img/lakeshore.jpg",
+      "text": "Snowfall on the lakeshore"
+    }
+  },
+  {
+    "id": "zurich",
+    "name": "Otto Frost",
+    "handle": "ottobelowzero",
+    "city": "Zürich",
+    "lat": 47.38,
+    "lon": 8.54,
+    "temp": 0,
+    "kind": "snowman",
+    "hat": "top hat",
+    "scarf": "#ce8146",
+    "buttons": 3,
+    "persona": "Meticulous timekeeper",
+    "bio": "Otto keeps perfect time by counting the drips from his hat brim.",
+    "sky": "#cad9e8",
+    "ridge": "#859eb5",
+    "moods": {
+      "flirty": "I pencilled you in for a cold snap.",
+      "desperate": "My five-year plan just became five minutes.",
+      "melting": "My assets are officially liquid."
+    },
+    "posts": [
+      {
+        "type": "video",
+        "src": "assets/video/drips.mp4",
+        "poster": "assets/img/drips.jpg",
+        "text": "Counting the drips from my hat brim.",
+        "subscribersOnly": true
+      },
+      {
+        "type": "text",
+        "text": "Scarf off, schedule cleared.",
+        "subscribersOnly": true
+      }
+    ]
+  },
+  {
+    "id": "oslo",
+    "name": "Liv Lykke",
+    "handle": "livonice",
+    "city": "Oslo",
+    "lat": 59.91,
+    "lon": 10.75,
+    "temp": -5,
+    "kind": "snowwoman",
+    "hat": "earmuffs",
+    "scarf": "#756695",
+    "buttons": 3,
+    "persona": "Fjord-side sound artist",
+    "bio": "Liv records the fjord cracking at dawn and insists it sounds better on ice.",
+    "sky": "#d4cce5",
+    "ridge": "#998dae",
+    "moods": {
+      "flirty": "Fresh powder. Perfect acoustics. Wish you were here.",
+      "desperate": "That drip is a percussion feature. Probably.",
+      "melting": "New single out now. So is most of my left side."
+    },
+    "posts": [
+      {
+        "type": "animation",
+        "src": "assets/anim/snowball.json",
+        "text": "A snowball keeps time to the cracking fjord."
+      },
+      {
+        "type": "text",
+        "text": "Earmuffs off for an acoustic set.",
+        "subscribersOnly": true
+      }
+    ]
+  },
+  {
+    "id": "reykjavik",
+    "name": "Birki Drift",
+    "handle": "birkidrifts",
+    "city": "Reykjavik",
+    "lat": 64.15,
+    "lon": -21.94,
+    "temp": -1,
+    "kind": "snowman",
+    "hat": "beanie",
+    "scarf": "#25767b",
+    "buttons": 2,
+    "persona": "Volcanic poet",
+    "bio": "Birki writes tiny sagas from a very respectful distance from the hot springs.",
+    "sky": "#c8ddda",
+    "ridge": "#829fa2",
+    "moods": {
+      "flirty": "I saved the coldest stanza for you.",
+      "desperate": "My epic saga is looking like a haiku.",
+      "melting": "Last line of my poem just ran down the hill."
+    },
+    "posts": [
+      {
+        "type": "image",
+        "src": "assets/img/lakeshore.jpg",
+        "text": "A quiet shore for my next stanza."
+      },
+      {
+        "type": "text",
+        "text": "Carrot repositioned for dramatic effect.",
+        "subscribersOnly": true
+      }
+    ]
+  },
+  {
+    "id": "tromso",
+    "name": "Nova North",
+    "handle": "novanorth",
+    "city": "Tromsø",
+    "lat": 69.65,
+    "lon": 18.96,
+    "temp": -7,
+    "kind": "snowwoman",
+    "hat": "tiara",
+    "scarf": "#a45371",
+    "buttons": 4,
+    "persona": "Aurora night owl",
+    "bio": "Nova models under the northern lights. Her favourite photographer is the polar night.",
+    "sky": "#bdd2dc",
+    "ridge": "#748ea0",
+    "moods": {
+      "flirty": "The sky dressed up for our date.",
+      "desperate": "Could someone turn those lights down a degree?",
+      "melting": "I have become a very reflective aurora pool."
+    },
+    "posts": [
+      {
+        "type": "text",
+        "text": "New pinecone earrings under the aurora.",
+        "subscribersOnly": true
+      }
+    ]
+  },
+  {
+    "id": "dubai",
+    "name": "Sol Mirage",
+    "handle": "solongfrost",
+    "city": "Dubai",
+    "lat": 25.2,
+    "lon": 55.27,
+    "temp": 31,
+    "kind": "snowman",
+    "hat": "bobble hat",
+    "scarf": "#cb5842",
+    "buttons": 3,
+    "persona": "Optimistic sun chaser",
+    "bio": "Sol booked a desert holiday with a non-refundable ticket and a heroic cooler.",
+    "sky": "#efd3ac",
+    "ridge": "#cc9f76",
+    "moods": {
+      "flirty": "My cooler has room for two.",
+      "desperate": "Ice cubes welcome. Bring cousins.",
+      "melting": "Booked a pool day. Turns out I am the pool."
+    },
+    "posts": [
+      {
+        "type": "text",
+        "text": "Scarf off for a very brief holiday.",
+        "subscribersOnly": true
+      }
+    ]
+  },
+  {
+    "id": "sydney",
+    "name": "Pearl Tide",
+    "handle": "pearltide",
+    "city": "Sydney",
+    "lat": -33.87,
+    "lon": 151.21,
+    "temp": 27,
+    "kind": "snowwoman",
+    "hat": "bow",
+    "scarf": "#d87854",
+    "buttons": 3,
+    "persona": "Summer surf reporter",
+    "bio": "Pearl covers the surf from the shade of a borrowed beach umbrella.",
+    "sky": "#c4e1dd",
+    "ridge": "#7faeb0",
+    "moods": {
+      "flirty": "Come catch a cold front with me.",
+      "desperate": "Looking for shade. Emotional shade also accepted.",
+      "melting": "Surf report says I am the next wave."
+    },
+    "posts": [
+      {
+        "type": "text",
+        "text": "A bow tied in a seaworthy knot.",
+        "subscribersOnly": true
+      }
+    ]
+  }
+]

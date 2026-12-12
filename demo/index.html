@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#edf5f5" />
+    <title>OnlyFlakes · Creator feed</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#feed"><b aria-hidden="true">❄</b>OnlyFlakes</a>
+        <nav aria-label="Main navigation">
+          <a href="#feed" id="feednav">Creator feed</a
+          ><a href="#leaderboard" id="ranknav">Leaderboard</a>
+        </nav>
+        <span class="wallet"
+          ><i class="ball"></i><span id="balance"></span> snowballs</span
+        >
+      </div>
+    </header>
+    <section class="hero" id="hero">
+      <canvas id="snow" aria-hidden="true"></canvas
+      ><svg
+        class="hero-art"
+        viewBox="0 0 640 220"
+        preserveAspectRatio="xMaxYMax slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern
+            id="dots"
+            width="40"
+            height="33"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="19" cy="8" r="1.8" fill="white" />
+          </pattern>
+        </defs>
+        <path
+          fill="#c2dcd4"
+          d="M0 220 180 95l50 36 90-84 62 56 91-95 167 158v54z"
+        />
+        <path
+          fill="#f4faf7"
+          d="m256 107 64-60 62 56-35-15-11 9-17-18-20 18-6-6zm155-34 62-65 84 80-55-31-10 9-20-27-19 23-8-6z"
+        />
+        <path fill="#a4cbc3" d="m0 220 154-69 75 33 174-77 62 36 175-76v153z" />
+        <path fill="#cde3dc" d="m0 220 302-57 113 23 225-59v93z" />
+        <path fill="url(#dots)" d="M0 0h640v220H0z" />
+      </svg>
+      <div class="wrap">
+        <div class="eyebrow">❄ &nbsp; Winter creator club</div>
+        <h1>The <em>Frost</em> Feed</h1>
+        <p>
+          Seven snow creators. One fleeting season. Tip them a little extra
+          time.
+        </p>
+      </div>
+    </section>
+    <main class="wrap">
+      <div class="toolbar">
+        <div id="filters" class="filters" aria-label="Creator filters"></div>
+        <button
+          class="tool"
+          id="toggle"
+          aria-expanded="false"
+          aria-controls="controls"
+        >
+          ⚙ Demo controls
+        </button>
+      </div>
+      <section class="controls" id="controls" hidden>
+        <label
+          >Creator
+          <select id="choice"></select></label
+        ><label
+          >Temperature <input type="range" min="-15" max="45" id="override" />
+          <output id="degrees"></output></label
+        ><button class="reset" id="restore">Use city weather</button>
+      </section>
+      <div id="content"></div>
+      <footer>
+        OnlyFlakes ❄ &nbsp; · &nbsp; Weather by Open-Meteo. Local estimates
+        appear when live weather is unavailable.
+      </footer>
+    </main>
+    <div id="notice" class="notice" role="status"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
