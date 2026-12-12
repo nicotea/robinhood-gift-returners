@@ -1,86 +1,75 @@
 # OnlyFlakes: instructions for the development team
 
-_Last updated: 2026-12-12 11:05 WEST_
+_Last updated: 2026-12-12, after reviewing the code at commit c793ce9_
 
-Based on the two journeys in [JOURNEYS.md](JOURNEYS.md) and the design in [app/](app/). Git workflow, content rules and timeline are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Based on the two journeys in [JOURNEYS.md](JOURNEYS.md) and the app in [app/](app/). Git workflow, content rules and timeline are in [CONTRIBUTING.md](CONTRIBUTING.md). File ownership is in [app/README.md](app/README.md).
 
-## The approach
+## Where we are
 
-**Build in `app/`, the app we ship.** `demo/` is an earlier prototype: copy what you need from it, and start no new work there.
+Already in `app/`:
 
-## What `app/` still needs
+- Feed with All, Snowmen and Snowwomen filters, profiles, My passes and leaderboard
+- 4 creators in `creators.js`, with art and a puddle for Coco Flurry
+- Live temperatures from Open-Meteo, with built-in estimates as backup
+- Free subscription that unlocks a blurred members-only post
+- Tipping: 30 snowballs, 1 per tip, +5% snow
+- Balance, passes, tips and likes saved in the browser
+- Video and animation posts
+- A button that previews +35°C for 10 seconds
+- Vercel configuration
 
-| Topic | `app/` today | Change to | Take from `demo/` |
+## What to do next, in order
+
+These come from reading the code, not from testing it in a browser.
+
+| # | Task | Why | Role and files |
 |---|---|---|---|
-| Code layout | Everything in `app.js` | One file per role (do this first) | Its file split |
-| Creator data | Inside `app.js` | `app/data/creators.json` | Mood quotes in `data/creators.json` |
-| Weather | Sample values | Live, from Open-Meteo | `weather.js` |
-| Melting | Mass changes only with tips | Falls with temperature | `melt.js` |
-| Temperature override | None | A demo control | Controls in `index.html` and `app.js` |
-| Video and animation | None | Optional, after the journeys work | `app.js`, `anim.js`, `assets/` |
+| 1 | Make creators melt over time, and save their mass | Mass changes only with tips. `advanceMelt` is used just for the 10-second preview | Brains: `app.js`, `melt.js` |
+| 2 | Show the puddle when a creator reaches 0% while the app is open | Only Coco, who starts at 0%, can look melted | Brains: `app.js` |
+| 3 | Change the post text with the temperature | Captions are fixed, so Frostina's "one degree above freezing" can contradict the live reading | Copy: `creators.js`. Brains: `app.js` |
+| 4 | Say "Freezing in" only below 0°C | Profiles say it even when the city is warm | Brains: `app.js` |
+| 5 | Refresh the ring and meter colors when live weather arrives | Only the temperature chips and sidebar refresh | Brains: `app.js` |
+| 6 | Deploy and rehearse | The demo runs from Vercel | Deck |
 
-Keep the design's screens, 30 starting snowballs, +5% per snowball and the leaderboard by most snow remaining.
-
-## Creators
-
-| Creator | Kind | City | Starting mass | Art |
-|---|---|---|---|---|
-| Frostina | Snowwoman | Geneva | 42% | `app/creators.png`, left |
-| Big Drift | Snowman | Oslo | 84% | `app/creators.png`, middle |
-| Slush Daddy | Snowman | Zürich | 69% | `app/creators.png`, right |
-| Coco Flurry | Snowwoman | Dubai | 0%, melted | Puddle with a carrot |
-
-Their captions and members-only text are in `app/app.js`.
+Tasks 1 and 2 matter most: without them the "watch them melt" and "see them saved or melted" steps don't work.
 
 ## Rules
 
 - **Weather label:** Frozen below 0°C, Thawing at 0°C and above, Melted at 0% mass.
-- **Post mood:** flirty below -1°C, desperate from -1 to 1°C, melting above 1°C.
-- **Melting:** above 0°C a creator loses `temperature × 0.055` percent per second.
+- **Melting:** above 0°C a creator loses `temperature × 0.055` percent per second. This is already in `melt.js`.
 - **Tip:** costs 1 snowball, adds 5% mass, up to 100%. A melted creator can't be tipped.
-- **Subscribe:** free in this demo. It unlocks that creator's members-only post and adds them to My passes.
+- **Subscribe:** free. It unlocks the members-only post and adds the creator to My passes.
 
 ## Visitor journey
 
-| Step | Screen | Done when |
+| Step | Done when | Status |
 |---|---|---|
-| Opens the feed | Feed | 4 creators show with temperature, label and mass |
-| Picks a creator | Feed, profile | All, Snowmen and Snowwomen filters work and a profile opens |
-| Sees a locked post | Profile | The members-only text is hidden |
-| Subscribes | Profile, My passes | The text shows and the creator appears in My passes |
-| Watches them melt | Sidebar, profile | Mass goes down while the temperature is above 0°C |
-| Tips | Feed, profile | Balance drops by 1 and mass rises by 5% |
-| Sees the outcome | Profile | At 0% the puddle shows: "Melted. Gone but not forgotten." |
-| Comes back | Any | Balance, passes and mass survive a reload |
+| Opens the feed | 4 creators show with temperature, label and mass | Built |
+| Picks a creator | Filters work and a profile opens | Built |
+| Sees a blurred post | The members-only text is hidden | Built |
+| Subscribes | The post shows and the creator appears in My passes | Built |
+| Watches them melt | Mass goes down while the city is above 0°C | Preview only (task 1) |
+| Tips | Balance drops by 1 and mass rises by 5% | Built |
+| Sees the outcome | At 0% the puddle shows | Coco only (task 2) |
+| Comes back | Balance, passes and mass survive a reload | Built for tips, melting needs task 1 |
 
 ## Creator journey
 
 Creators are ready-made characters. The app runs their life cycle.
 
-| Stage | Done when |
-|---|---|
-| Born | The creator loads from `app/data/creators.json` with a starting mass |
-| Debuts | Appears in the feed, profile and leaderboard |
-| Thriving, nervous, melting | The post text follows the mood |
-| Saved for now | A tip raises mass immediately |
-| Melted | Puddle art, no tip or subscribe buttons, still listed |
+| Stage | Done when | Status |
+|---|---|---|
+| Born | Loads from `creators.js` with a starting mass | Built |
+| Debuts | Appears in the feed, profile and leaderboard | Built |
+| Frozen or thawing | Label and post text follow the temperature | Label only (task 3) |
+| Saved for now | A tip raises mass immediately | Built |
+| Melted | Puddle art, no tip or subscribe buttons, still listed | Coco only (task 2) |
 
 "Creator mode" (people adding their own snowperson) is out of scope.
 
-## Tasks by role
-
-**Deck goes first:** split `app/app.js` into the files below, merge it, then everyone else starts. List the files in `app/README.md`. The split is a suggestion.
-
-| Role | Suggested files in `app/` | Tasks |
-|---|---|---|
-| **Deck** | `app.js`, `index.html` | Split the code, keep the four screens working, add the override control, deploy |
-| **Brains** | `weather.js`, `melt.js`, `store.js` | Live weather, melting, saved mass and passes |
-| **Copy** | `data/creators.json` | Move the 4 creators there, add a quote for each mood |
-| **Art** | `assets/`, `app.css` | Add the puddle art, melt effects and styles |
-
 ## Backend
 
-The demo works without a backend, so don't let this block it. Build it once the screens work.
+There is no backend yet, and the demo doesn't need one. Build it only after the tasks above.
 
 **Setup:** Vercel functions plus a hosted key-value store such as Redis. Functions don't keep data in memory between requests.
 
@@ -89,36 +78,30 @@ The demo works without a backend, so don't let this block it. Build it once the 
 ```js
 creator = { id, name, handle, kind, city, lat, lon,
             mass, updatedAt, temp, tempAt,
-            caption, moods: { flirty, desperate, melting },
-            locked: { title, text } }
-visitor = { id, balance: 30, passes: [] }
+            caption, locked, reveal }
+visitor = { id, balance: 30, passes: [], likes: [] }
 ```
 
 **Endpoints**
 
 | Request | For | Does |
 |---|---|---|
-| `GET /api/me` | Visitor | Returns balance and passes, creating the visitor if new |
-| `GET /api/creators` | Visitor | Lists creators with temperature, mood and mass |
-| `GET /api/creators/:id` | Visitor | Returns one profile, with locked text only for subscribers |
+| `GET /api/me` | Visitor | Returns balance, passes and likes, creating the visitor if new |
+| `GET /api/creators` | Visitor | Lists creators with temperature and mass, without members-only text |
+| `GET /api/creators/:id` | Visitor | Returns one profile, with members-only text only for subscribers |
 | `POST /api/creators/:id/subscribe` | Visitor | Adds the pass |
+| `POST /api/creators/:id/like` | Visitor | Toggles the like |
 | `POST /api/creators/:id/tip` | Both | Takes 1 snowball and adds 5% mass |
 | `GET /api/leaderboard` | Both | Creators sorted by mass |
-| `POST /api/demo/temperature` | Presenter | Sets or clears a temperature override |
 
 **Rules for the server**
 
-- Seed creators from `app/data/creators.json`.
+- Seed creators from `app/creators.js`, and remove the members-only text from the files the browser downloads.
 - Don't run a timer. On each read or tip, work out mass from `updatedAt` and the temperature, then save it.
-- Cache each city's Open-Meteo reading for 10 minutes. Fall back to the last value if the call fails.
+- Cache each city's Open-Meteo reading for 10 minutes. Use the last value if the call fails.
 - Check and take the balance in one atomic step, so two quick taps can't spend the same snowball.
 - Identify visitors with a random ID kept in the browser. This is enough for a demo, not for real accounts or payments.
-- Protect the override endpoint with a secret kept in Vercel settings, never in the code.
 
 ## Before the demo
 
-1. Turn the temperature up on Big Drift and watch the mass fall.
-2. Tip to save them.
-3. Subscribe to Frostina and open My passes.
-4. Show Coco Flurry's puddle.
-5. Reload and check that everything is still there.
+The walkthrough is in [app/README.md](app/README.md). Also show Coco Flurry's puddle, and reload to prove that tips and passes are saved.
