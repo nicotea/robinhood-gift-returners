@@ -25,7 +25,7 @@ flowchart LR
     c6 -->|mass reaches 0| c7[Melted]
   end
 
-  v6 -.->|+15 mass| c6
+  v6 -.->|+5% mass| c6
 ```
 
 Creators are ready-made characters. Letting people add their own snowperson ("creator mode") is a stretch goal and isn't shown here.
