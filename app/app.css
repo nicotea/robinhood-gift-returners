@@ -130,3 +130,12 @@ meter::-webkit-meter-optimum-value { background: #704ee0; border-radius: 20px; }
   .page-top { gap: 10px; }
   .sidebar .panel { padding: 14px; }
 }
+#hero { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+#snow { width: 100%; height: 100%; }
+.media-frame { display: grid; place-items: center; aspect-ratio: 16/9; background: #eae9f4; }
+.media-frame video, .media-frame svg { width: 100%; height: 100%; object-fit: cover; }
+.media-caption { padding: 0 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .effect { animation: snow-pulse .6s ease-out; }
+  @keyframes snow-pulse { 35% { transform: scale(1.03); background-color: #ded9fc; } }
+}
