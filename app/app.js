@@ -198,6 +198,24 @@ function albumPosts(creator, photos) {
   </article>`).join('');
 }
 
+// A few chalet photos go public on Home, each right after its creator's post. Keep this list short.
+const feedPhotos = [
+  { creator: 'drift', photo: 1, text: 'Leg day is a myth. Jeans day is real.' },
+  { creator: 'rime', photo: 0, text: 'House rules say no peeking. I make the house rules.' },
+  { creator: 'aspen', photo: 2, text: 'The lift closes at four. The door doesn’t.' }
+];
+
+function feedPhoto({ creator: id, photo, text }) {
+  const creator = creators.find(item => item.id === id);
+  const { title, pose } = photosFor(creator)[photo];
+  return `<article class="post album-post feed-photo">
+    <header class="post-head">${byline(creator)}<span class="post-meta">${afterDarkChip(creator)}<span class="chip members">${icon('image')}Chalet set</span></span></header>
+    <p class="post-text"><strong>${title}.</strong> ${text}</p>
+    <a class="media" href="#creator/${creator.id}" aria-label="Open ${creator.name}’s profile">${sheetTile(`albums/${creator.id}`, 2, photo % 2, Math.floor(photo / 2), 1.5, 'post-art album-art', `role="img" aria-label="${creator.name} ${pose}"`)}</a>
+    <footer class="post-foot">${likeButton(creator)}${tipButton(creator)}<a class="act locked-link" href="#creator/${creator.id}">${icon('lock')}<span>3 more in the set</span></a></footer>
+  </article>`;
+}
+
 function snowGlobe(creator) {
   return `<div class="globe-stage">
     <div class="snow-globe">${art(creator, 'globe-art')}<span class="globe-flurry" aria-hidden="true"></span></div>
@@ -224,7 +242,7 @@ function feed() {
   const visible = creators.filter(creator => filter === 'All' || creator.kind === filter || (filter === 'After Dark' && creator.afterDark));
   const tabs = `<div class="tabs" role="group" aria-label="Filter creators">${['All', 'Snowmen', 'Snowwomen', 'After Dark'].map(kind => `<button type="button" data-action="filter" data-kind="${kind}" aria-pressed="${kind === filter}">${kind}</button>`).join('')}</div>`;
   return `${columnHeader('Home', tabs)}
-    <div class="stream">${visible.map((creator, index) => post(creator, index)).join('')}</div>`;
+    <div class="stream">${visible.map((creator, index) => post(creator, index) + feedPhotos.filter(item => item.creator === creator.id).map(feedPhoto).join('')).join('')}</div>`;
 }
 
 function profile(creator) {
