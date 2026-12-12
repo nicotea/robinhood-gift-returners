@@ -1,9 +1,10 @@
-const creators = [
-  { id: 'drift', name: 'Big Drift', handle: 'bigdrift', kind: 'Snowmen', city: 'Oslo', temp: -4, mass: 84, art: 'Snowman with sculpted snow abs, an orange scarf and flexed branch arms', teaser: 'Branch day', caption: 'Two sets of log curls and the scarf barely survived.', locked: 'Scarf off, branches out', reveal: 'The scarf is off. The arms are sustainably sourced.' },
-  { id: 'frostina', name: 'Frostina', handle: 'frostina', kind: 'Snowwomen', city: 'Geneva', temp: 1, mass: 42, art: 'Snowwoman with lavender earmuffs and purple sunglasses outside a snowy chalet', teaser: 'Chalet fit check', caption: 'One degree above freezing and I still look like this.', locked: 'The earmuff reveal', reveal: 'Lavender earmuffs off. Pinecone earrings on.' },
-  { id: 'slush', name: 'Slush Daddy', handle: 'slushdaddy', kind: 'Snowmen', city: 'Zürich', temp: -1, mass: 69, art: 'Snowman with sculpted snow abs, blue ski goggles and thick branch arms', teaser: 'Goggles after dark', caption: 'The vest stays open until the lift closes.', locked: 'Goggle drawer tour', reveal: 'Sixteen pairs and somehow I still can’t find the blue ones.' },
-  { id: 'coco', name: 'Coco Flurry', handle: 'cocoflurry', kind: 'Snowwomen', city: 'Dubai', temp: 26, mass: 0 }
-];
+import { creators, mediaPosts } from './creators.js';
+import { temp, weather as weatherSource, formatTemp, fetchWeather } from './weather.js';
+import { advanceMelt } from './melt.js';
+import { makeMedia, disposeMedia } from './media.js';
+import { startSnow, flash } from './anim.js';
+
+let heatPreview = false;
 const app = document.querySelector('#app');
 const notice = document.querySelector('#notice');
 const storageKey = 'only-flakes-app-design-v1';
@@ -34,13 +35,15 @@ function drawIcons() {
 }
 
 function mass(creator) {
-  return Math.min(100, creator.mass + (state.tips[creator.id] ?? 0));
+  const sample = { ...creator, mass: Math.min(100, creator.mass + (state.tips[creator.id] ?? 0)), age: 0 };
+  if (heatPreview) advanceMelt(sample, 10);
+  return Math.round(sample.mass);
 }
 
 function weather(creator) {
-  const mood = creator.mass === 0 ? 'Melted' : creator.temp >= 0 ? 'Thawing' : 'Frozen';
-  const degrees = (creator.temp > 0 ? '+' : '') + creator.temp + '°C';
-  return `<span class="weather ${mood.toLowerCase()}">${icon('temp')} ${degrees} · ${mood}</span>`;
+  const mood = creator.mass === 0 ? 'Melted' : temp(creator) >= 0 ? 'Thawing' : 'Frozen';
+  const degrees = formatTemp(temp(creator));
+  return `<span data-weather="${creator.id}" class="weather ${mood.toLowerCase()}">${icon('temp')} ${degrees} · ${mood} <small>(${weatherSource(creator)})</small></span>`;
 }
 
 function meter(creator, scope) {
@@ -78,8 +81,14 @@ function post(creator) {
   </article>`;
 }
 
+function mediaCards(creator) {
+  return mediaPosts.map((item, index) => item.creator === creator.id ? `<article class="post">
+    <header class="post-top"><a href="#creator/${creator.id}">${mini(creator)}</a></header>
+    <div data-media="${index}"></div><p class="media-caption">${item.text}</p></article>` : '').join('');
+}
+
 function tipButton(creator) {
-  const full = mass(creator) === 100;
+  const full = creator.mass + (state.tips[creator.id] ?? 0) >= 100;
   const disabled = state.balance === 0 || full ? 'disabled' : '';
   return `<button type="button" class="button secondary" data-action="tip" data-creator="${creator.id}" ${disabled}>${icon('snowball')} ${full ? 'Full of snow' : 'Tip 1 snowball'}</button>`;
 }
@@ -87,7 +96,9 @@ function tipButton(creator) {
 function meltPanel() {
   return `<aside class="sidebar" aria-labelledby="melt-title"><section class="panel">
     <h2 id="melt-title">Melt-o-Meter</h2>
-    <p>Demo weather · Snowballs slow melting</p>
+    <p>City temperatures from Open-Meteo. Snowballs slow melting.</p>
+    <button class="button secondary" data-action="heat" aria-pressed="${heatPreview}">${heatPreview ? 'End heat preview' : 'Preview +35°C for 10 seconds'}</button>
+    ${heatPreview ? '<p>Showing snow remaining after 10 seconds of heat.</p>' : ''}
     <div class="meter-list">${creators.map(creator => `<div class="weather-row">
       <a href="#creator/${creator.id}">${mini(creator)}</a>${weather(creator)}${meter(creator, 'sidebar')}
     </div>`).join('')}</div>
@@ -102,7 +113,7 @@ function feed() {
       <div class="page-top"><h1 id="feed-title">Feed</h1>
         <div class="filters" role="group" aria-label="Filter creators">${['All', 'Snowmen', 'Snowwomen'].map(kind => `<button type="button" data-action="filter" data-kind="${kind}" aria-pressed="${kind === filter}">${kind}</button>`).join('')}</div>
       </div>
-      <div class="posts">${visible.map(post).join('')}</div>
+      <div class="posts">${visible.map(c => post(c) + mediaCards(c)).join('')}</div>
     </section>
     ${meltPanel()}
   </div>`;
@@ -127,6 +138,7 @@ function profile(creator) {
         </div>`}
       </div>
     </section>
+    ${mediaCards(creator)}
     ${melted ? '' : `<section class="panel premium ${subscribed ? 'unlocked' : ''}">
       <div class="premium-icon">${icon(subscribed ? 'ticket' : 'lock')}</div>
       <div><h2>${creator.locked}</h2><p>${subscribed ? creator.reveal : 'Subscribe to unlock this post.'}</p></div>
@@ -163,7 +175,11 @@ function render() {
   document.querySelector('#balance').textContent = state.balance;
   const balance = document.querySelector('.balance');
   balance.setAttribute('aria-label', `${state.balance} snowballs available`);
+  disposeMedia();
   app.innerHTML = creator ? profile(creator) : page === 'passes' ? passes() : page === 'rank' ? rank() : feed();
+  app.querySelectorAll('[data-media]').forEach(slot => {
+    slot.append(makeMedia(mediaPosts[Number(slot.dataset.media)]));
+  });
   drawIcons();
 }
 
@@ -187,6 +203,14 @@ app.addEventListener('click', event => {
   if (!button || button.disabled) return;
   const { action, kind, creator: id } = button.dataset;
   const creator = creators.find(item => item.id === id);
+  if (action === 'heat') {
+    heatPreview = !heatPreview;
+    creators.forEach(c => { c.override = heatPreview ? 35 : null; });
+    render();
+    if (heatPreview) flash(app.querySelector('.meter-list'), 'effect');
+    app.querySelector('[data-action="heat"]').focus({ preventScroll: true });
+    return;
+  }
   if (action === 'filter') {
     filter = kind;
     render();
@@ -205,6 +229,7 @@ app.addEventListener('click', event => {
   }
   saveState();
   render();
+  flash(action === 'tip' ? document.querySelector('.balance') : app.querySelector('.premium'), 'effect');
   const next = app.querySelector(`button[data-action="${action}"][data-creator="${id}"]:not(:disabled)`);
   (next || app).focus({ preventScroll: true });
 });
@@ -215,3 +240,17 @@ addEventListener('hashchange', () => {
   app.focus({ preventScroll: true });
 });
 render();
+startSnow();
+Promise.all(creators.map(async creator => {
+  const reading = await fetchWeather(creator);
+  if (reading !== null) {
+    creator.temp = reading;
+    creator.live = true;
+  }
+})).then(() => {
+  // Refresh only the readings so a slow response preserves focus and playback.
+  app.querySelectorAll('[data-weather]').forEach(node => {
+    node.outerHTML = weather(creators.find(c => c.id === node.dataset.weather));
+  });
+  drawIcons();
+});

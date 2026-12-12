@@ -1,16 +1,30 @@
-# Only Flakes app skeleton
+# OnlyFlakes
 
-Open `index.html` in a browser, or run this command from the repository root and open http://localhost:8000/:
+From the repository root run `python3 -m http.server 4192 --bind 127.0.0.1` and open [the feed](http://127.0.0.1:4192/app/). Tips, balance and passes persist in the same browser. City estimates appear immediately and update when Open-Meteo responds.
 
-```sh
-python3 -m http.server 8000 --directory app
+## Team files
+
+| Role | Edit |
+| --- | --- |
+| Art | `creators.png`, `assets/`, `app.css` and `anim.js` for portraits, clips, layout and effects. |
+| Brains | `app.js` for routes and saved state, `weather.js` for readings, `melt.js` for melt calculations and `media.js` for playback. |
+| Copy | `creators.js` for names, captions, members-only reveals and media entries. |
+| Deck | Keep the presentation walkthrough below current as screens and assets change. |
+
+## Add a media post
+
+Drop a looping MP4 in `app/assets/video/` or a self-contained animation JSON in `app/assets/anim/`. Add one object to `mediaPosts` in `app/creators.js`. Use an existing creator ID. The post appears in the feed and on their profile.
+
+```js
+{ creator: 'drift', type: 'video', src: 'assets/video/drips.mp4', poster: 'assets/img/drips.jpg', text: 'The first drip of spring.' }
 ```
 
-The demo includes a feed, creator profiles, members-only posts, snowball tipping, the Melt-o-Meter and a leaderboard. Subscriptions and the snowball balance are saved in your browser.
+For an animation use `type: 'animation'` and a path such as `assets/anim/snowball.json`. The poster is optional. Playback follows visibility and reduced-motion preferences. Captions remain available if a file or the animation player fails.
 
-- `index.html` contains the app shell and navigation.
-- `app.css` handles the desktop and mobile layouts.
-- `app.js` contains the demo creator data, screen rendering and interactions.
-- `creators.png` is the current creator art sheet.
+## Presentation walkthrough
 
-The skeleton uses sample weather and posts. The weather readings, creator art and post text are the integration points for the rest of the team.
+Open Big Drift’s profile, tip a snowball and unlock his members-only post. Open My passes to find him again. On the leaderboard, use the +35°C control to preview the snow remaining after ten seconds of heat. End the preview to restore city temperatures.
+
+## Deploy on Vercel
+
+Import the repository, select the **Other** framework preset, leave the build command empty and deploy. The root configuration publishes `app/` as the site root. Relative asset paths work at both `/` in production and `/app/` on the local server. Alternatively, set the project Root Directory to `app` and publish that directory directly with no build command.
