@@ -9,8 +9,8 @@ Design context (audience, tone, palette, fonts) lives in [`../.impeccable.md`](.
 | Role | Edit |
 | --- | --- |
 | Art | `portraits/`, `assets/`, `app.css` and `anim.js` for portraits, clips, layout and effects. |
-| Brains | `app.js` for routes and saved state, `weather.js` for readings, `melt.js` for melt calculations and `media.js` for playback. |
-| Copy | `creators.js` for names, captions, members-only reveals and media entries. |
+| Brains | `app.js` for routes and saved state, `weather.js` for readings, `melt.js` for melt calculations and `media.js` for playback (not used in the feed right now). |
+| Copy | `creators.js` for names, captions, members-only reveals and portrait positions. |
 | Deck | Keep the presentation walkthrough below current as screens and assets change. |
 
 ## Creators and portraits
@@ -22,16 +22,6 @@ Each profile has a snow globe. **Shake globe** is free, and tipping shakes it to
 Portraits live in `portraits/`. Each sheet puts public looks on the top row and reveals on the bottom. A creator’s `sheet` and `column` in `creators.js` choose the tile. The sheets in `portraits/albums/` each hold four photos in a 2×2 grid.
 
 [See all 14 creators](all-creators-preview.webp) · [Preview the After Dark feed](after-dark-preview.webp) · [Preview a snow globe profile](snow-globe-preview.webp) · [Preview Coco’s archive](coco-archive-preview.webp)
-
-## Add a media post
-
-Drop a looping MP4 in `app/assets/video/` or a self-contained animation JSON in `app/assets/anim/`. Add one object to `mediaPosts` in `app/creators.js`. Use an existing creator ID. The post appears in the feed and on their profile.
-
-```js
-{ creator: 'drift', type: 'video', src: 'assets/video/drips.mp4', poster: 'assets/img/drips.jpg', text: 'The first drip of spring.' }
-```
-
-For an animation use `type: 'animation'` and a path such as `assets/anim/snowball.json`. The poster is optional. Playback follows visibility and reduced-motion preferences. Captions remain available if a file or the animation player fails.
 
 ## Presentation walkthrough
 

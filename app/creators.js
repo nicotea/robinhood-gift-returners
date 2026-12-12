@@ -127,8 +127,3 @@ export const creators = [
     locked: 'After the last token', reveal: 'The pink shrug is off. The cyan visor is part of the high-score look.'
   }
 ];
-
-export const mediaPosts = [
-  { creator: 'drift', type: 'video', src: 'assets/video/lakeshore.mp4', poster: 'assets/img/lakeshore.jpg', text: 'Cooling down by the lake after branch day.' },
-  { creator: 'frostina', type: 'animation', src: 'assets/anim/snowball.json', text: 'One more snowball before the chalet closes.' }
-];

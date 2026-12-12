@@ -1,8 +1,7 @@
-import { creators, mediaPosts } from './creators.js';
+import { creators } from './creators.js';
 import { temp, weather as weatherSource, formatTemp, fetchWeather } from './weather.js';
 import { advanceMelt } from './melt.js';
-import { makeMedia, disposeMedia } from './media.js';
-import { startSnow, flash } from './anim.js';
+import { flash } from './anim.js';
 
 const icons = {
   creators: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
@@ -152,14 +151,6 @@ function post(creator, index = 0) {
   </article>`;
 }
 
-function mediaCards(creator) {
-  return mediaPosts.map((item, index) => item.creator === creator.id ? `<article class="post media-post">
-    <header class="post-head">${byline(creator)}<span class="post-meta"><span class="chip members">${icon(item.type === 'video' ? 'play' : 'image')}${item.type === 'video' ? 'Clip' : 'Animation'}</span></span></header>
-    <p class="post-text">${item.text}</p>
-    <div class="media" data-media="${index}"></div>
-  </article>` : '').join('');
-}
-
 function lockedPost(creator) {
   const open = isSubscribed(creator);
   return `<article class="post locked-post ${open ? 'is-open' : ''}" style="--i:0">
@@ -220,7 +211,7 @@ function feed() {
   const visible = creators.filter(creator => filter === 'All' || creator.kind === filter || (filter === 'After Dark' && creator.afterDark));
   const tabs = `<div class="tabs" role="group" aria-label="Filter creators">${['All', 'Snowmen', 'Snowwomen', 'After Dark'].map(kind => `<button type="button" data-action="filter" data-kind="${kind}" aria-pressed="${kind === filter}">${kind}</button>`).join('')}</div>`;
   return `${columnHeader('Home', tabs)}
-    <div class="stream">${visible.map((creator, index) => post(creator, index) + mediaCards(creator)).join('')}</div>`;
+    <div class="stream">${visible.map((creator, index) => post(creator, index)).join('')}</div>`;
 }
 
 function profile(creator) {
@@ -252,7 +243,7 @@ function profile(creator) {
       </div>`}
     </div>
     <div class="profile-tabs" role="presentation"><span aria-current="true">${postCount} ${postCount === 1 ? 'post' : 'posts'}</span></div>
-    <div class="stream">${melted ? post(creator) : lockedPost(creator)}${album ? albumPosts(creator) : ''}${melted ? '' : post(creator, 1) + mediaCards(creator)}</div>
+    <div class="stream">${melted ? post(creator) : lockedPost(creator)}${album ? albumPosts(creator) : ''}${melted ? '' : post(creator, 1)}</div>
   </section>`;
 }
 
@@ -335,9 +326,7 @@ function render({ enter = false } = {}) {
   count.textContent = state.passes.length;
 
   app.classList.toggle('is-entering', enter);
-  disposeMedia();
   app.innerHTML = creator ? profile(creator) : ({ feed, creators: gallery, passes, rank })[activeList]();
-  app.querySelectorAll('[data-media]').forEach(slot => slot.append(makeMedia(mediaPosts[Number(slot.dataset.media)])));
   aside.innerHTML = sidebar(creator);
   document.title = creator ? `${creator.name} (@${creator.handle}) · OnlyFlakes` : 'OnlyFlakes';
 }
@@ -417,7 +406,6 @@ addEventListener('hashchange', () => {
 
 drawIcons();
 render({ enter: true });
-startSnow();
 
 Promise.all(creators.map(async creator => {
   const reading = await fetchWeather(creator);
