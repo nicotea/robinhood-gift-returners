@@ -97,7 +97,73 @@ meter::-webkit-meter-optimum-value { background: #704ee0; border-radius: 20px; }
 .back { margin-bottom: 14px; }
 .dashboard-note { color: var(--soft-ink); font-size: 12px; }
 .profile { display: grid; grid-template-columns: 1fr 1fr; min-height: 370px; margin-bottom: 15px; }
-.profile-art { min-height: 350px; }
+.globe-stage {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 368px;
+  padding: 22px 17px;
+  background: radial-gradient(ellipse at 50% 38%, #f8f5ff 8%, #e6dffc 78%);
+}
+.snow-globe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 290px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #fff9;
+  background: #e4def6;
+  box-shadow: 0 5px 15px #452d8033;
+  transform-origin: 50% 91%;
+}
+.snow-globe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 1px 3px 6px #fff8, inset -4px -8px 20px #21165048;
+  background: linear-gradient(142deg, #fff7 1%, #ffffff06 28%, transparent 58%, #c9d1fc28 95%);
+}
+.globe-portrait { width: 100%; height: 100%; }
+.globe-flurry {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 14% 42%, white 2px, transparent 3px),
+    radial-gradient(circle at 31% 21%, white 3px, transparent 4px),
+    radial-gradient(circle at 79% 24%, white 1px, transparent 2px),
+    radial-gradient(circle at 58% 51%, white 2px, transparent 3px),
+    radial-gradient(circle at 74% 67%, white 3px, transparent 4px),
+    radial-gradient(circle at 21% 71%, white 1px, transparent 2px),
+    radial-gradient(circle at 41% 83%, white 2px, transparent 3px),
+    radial-gradient(circle at 90% 47%, white 2px, transparent 3px),
+    radial-gradient(circle at 48% 30%, white 1px, transparent 2px);
+}
+.globe-base {
+  position: relative;
+  margin-top: -10px;
+  z-index: 1;
+  min-width: 62%;
+  border: 1px solid #684bb0;
+  border-radius: 12px 12px 7px 7px;
+  box-shadow: 0 6px 12px #42287335;
+  background: linear-gradient(#5b3ca6, #3d286d);
+  text-align: center;
+}
+.globe-base button {
+  min-height: 44px;
+  padding: 7px 12px;
+  color: white;
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  font-weight: 750;
+}
+.globe-base button:focus-visible { outline-color: white; }
 .profile-copy { align-self: center; display: grid; gap: 11px; padding: clamp(20px, 3.2vw, 38px); }
 .profile-copy h1 { font-size: clamp(33px, 4.1vw, 59px); }
 .profile-copy .weather { justify-self: start; }
@@ -137,7 +203,8 @@ meter::-webkit-meter-optimum-value { background: #704ee0; border-radius: 20px; }
 }
 @media (max-width: 480px) {
   .post-body, .profile { grid-template-columns: 1fr; }
-  .post-art, .profile-art { min-height: 0; aspect-ratio: 1.14; }
+  .post-art { min-height: 0; aspect-ratio: 1.14; }
+  .globe-stage { min-height: 0; padding: 17px 26px; }
   .post-archive .post-art { min-height: 0; aspect-ratio: 2.5; }
   .post-copy, .profile-copy { padding: 19px; }
   .page-top { gap: 10px; }

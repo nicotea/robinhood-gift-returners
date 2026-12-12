@@ -114,7 +114,7 @@ function profile(creator) {
   return `<div class="layout"><div class="main-column">
     <a class="back" href="#feed">← Back to feed</a>
     <section class="profile">
-      ${portrait(creator, 'profile-art')}
+      ${snowGlobe(creator)}
       <div class="profile-copy">
         <div class="profile-labels">${weather(creator)}${creator.afterDark ? '<span class="after-dark">After Dark</span>' : ''}</div>
         <h1>${creator.name}</h1>
@@ -153,6 +153,33 @@ function rank() {
       <ol class="rank-list">${ranked.map((creator, index) => `<li><a href="#creator/${creator.id}"><span class="standing">${index + 1}</span>${mini(creator)}<strong>${mass(creator)}%</strong></a></li>`).join('')}</ol>
     </div>
   </section>${meltPanel()}</div>`;
+}
+
+function snowGlobe(creator) {
+  return `<div class="globe-stage">
+    <div class="snow-globe">
+      ${portrait(creator, 'globe-portrait')}
+      <span class="globe-flurry" aria-hidden="true"></span>
+    </div>
+    <div class="globe-base"><button type="button" data-action="shake" data-creator="${creator.id}">${icon('snowball')} Shake globe</button></div>
+  </div>`;
+}
+
+function shakeGlobe() {
+  const globe = app.querySelector('.snow-globe');
+  if (!globe || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const flurry = globe.querySelector('.globe-flurry');
+  for (const element of [globe, flurry]) {
+    for (const animation of element.getAnimations()) animation.cancel();
+  }
+  globe.animate(
+    [{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-2deg)' }, { transform: 'rotate(0)' }],
+    { duration: 480, easing: 'ease-in-out' }
+  );
+  flurry.animate(
+    [{ opacity: 0, transform: 'translateY(-32px)' }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: 'translateY(60px)' }],
+    { duration: 1300, easing: 'ease-out' }
+  );
 }
 
 function render() {
@@ -196,6 +223,11 @@ app.addEventListener('click', event => {
     app.querySelector('button[aria-pressed="true"]').focus({ preventScroll: true });
     return;
   }
+  if (action === 'shake' && creator) {
+    shakeGlobe();
+    announce(`You shook ${creator.name}’s globe.`);
+    return;
+  }
   if (!creator || creator.mass === 0) return;
   if (action === 'tip' && state.balance > 0 && mass(creator) < 100) {
     state.balance -= 1;
@@ -208,6 +240,7 @@ app.addEventListener('click', event => {
   }
   saveState();
   render();
+  if (action === 'tip') shakeGlobe();
   if (action === 'subscribe') {
     const heading = app.querySelector('#premium-title');
     heading.focus({ preventScroll: true });
