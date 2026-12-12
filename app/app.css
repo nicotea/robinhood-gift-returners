@@ -44,6 +44,17 @@ h3 { font-size: 19px; }
 .filters button { min-height: 38px; background: transparent; border: 0; border-radius: 7px; padding: 5px 12px; font-size: 13px; font-weight: 750; }
 .filters button[aria-pressed="true"] { color: var(--violet); background: var(--paper); }
 .posts, .sidebar { display: grid; gap: 15px; }
+.gallery-count { color: var(--soft-ink); font-weight: 650; }
+.gallery-group + .gallery-group { margin-top: 25px; }
+.gallery-group h2 { margin-bottom: 11px; }
+.creator-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
+.creator-card { display: block; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.creator-card:hover { border-color: var(--violet); }
+.card-portrait { aspect-ratio: 1; }
+.card-label { display: grid; justify-items: start; align-content: start; gap: 4px; padding: 9px 10px 10px; }
+.card-label h3 { font-size: 15px; line-height: 1.15; }
+.card-label p { color: var(--soft-ink); font-size: 12px; }
+.card-label .after-dark { padding: 1px 5px; font-size: 10px; }
 .post, .panel, .profile { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .creator-mini { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .creator-mini strong, .creator-mini small { display: block; }
@@ -190,8 +201,9 @@ meter::-webkit-meter-optimum-value { background: #704ee0; border-radius: 20px; }
   .header-inner { gap: 12px; }
   nav { gap: 4px; }
   nav a { padding-inline: 8px; }
+  .creator-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (max-width: 730px) {
+@media (max-width: 780px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { grid-row: auto; }
   .header-inner { display: flex; justify-content: space-between; min-height: 58px; width: calc(100% - 26px); }
@@ -202,6 +214,7 @@ meter::-webkit-meter-optimum-value { background: #704ee0; border-radius: 20px; }
   .notice { bottom: 66px; }
 }
 @media (max-width: 480px) {
+  .creator-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .post-body, .profile { grid-template-columns: 1fr; }
   .post-art { min-height: 0; aspect-ratio: 1.14; }
   .globe-stage { min-height: 0; padding: 17px 26px; }

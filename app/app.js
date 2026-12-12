@@ -4,7 +4,9 @@ const storageKey = 'only-flakes-app-design-v1';
 const initial = { balance: 30, passes: [], tips: {} };
 const state = loadState();
 let filter = 'All';
+let activeList = 'creators';
 let noticeTimer;
+const listLabels = { creators: 'Creators', feed: 'Feed', passes: 'My passes', rank: 'Leaderboard' };
 
 function loadState() {
   try {
@@ -108,11 +110,29 @@ function feed() {
   </div>`;
 }
 
+function gallery() {
+  const groups = ['Snowmen', 'Snowwomen'];
+  return `<article class="gallery" aria-labelledby="gallery-title">
+    <div class="page-top"><h1 id="gallery-title">Creators</h1><p class="gallery-count">${creators.length} snowpeople</p></div>
+    ${groups.map(kind => `<section class="gallery-group" aria-labelledby="gallery-${kind.toLowerCase()}">
+      <h2 id="gallery-${kind.toLowerCase()}">${kind}</h2>
+      <ul class="creator-grid">${creators.filter(creator => creator.kind === kind).map(creator => `
+        <li><a class="creator-card" href="#creator/${creator.id}">
+          ${portrait(creator, 'card-portrait')}
+          <div class="card-label">
+            <h3>${creator.name}</h3>
+            ${creator.afterDark ? '<span class="after-dark">After Dark</span>' : `<p>${creator.city}</p>`}
+          </div>
+        </a></li>`).join('')}</ul>
+    </section>`).join('')}
+  </article>`;
+}
+
 function profile(creator) {
   const melted = creator.mass === 0;
   const subscribed = state.passes.includes(creator.id);
   return `<div class="layout"><div class="main-column">
-    <a class="back" href="#feed">← Back to feed</a>
+    <a class="back" href="#${activeList}">← ${listLabels[activeList]}</a>
     <section class="profile">
       ${snowGlobe(creator)}
       <div class="profile-copy">
@@ -185,15 +205,15 @@ function shakeGlobe() {
 function render() {
   const [page, handle] = location.hash.slice(1).split('/');
   const creator = page === 'creator' && creators.find(item => item.id === handle);
+  if (!creator) activeList = Object.hasOwn(listLabels, page) ? page : 'creators';
   for (const link of document.querySelectorAll('[data-nav]')) {
-    const active = page === 'passes' || page === 'rank' ? page : 'feed';
-    if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
+    if (link.dataset.nav === activeList) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   document.querySelector('#balance').textContent = state.balance;
   const balance = document.querySelector('.balance');
   balance.setAttribute('aria-label', `${state.balance} snowballs available`);
-  app.innerHTML = creator ? profile(creator) : page === 'passes' ? passes() : page === 'rank' ? rank() : feed();
+  app.innerHTML = creator ? profile(creator) : ({ creators: gallery, feed, passes, rank })[activeList]();
   drawIcons();
 }
 
