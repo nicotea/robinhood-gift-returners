@@ -1,5 +1,7 @@
 # OnlyFlakes: instructions for the development team
 
+_Last updated: 2026-12-12 11:05 WEST_
+
 Based on the two journeys in [JOURNEYS.md](JOURNEYS.md) and the design in [app/](app/). Git workflow, content rules and timeline are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## The approach
