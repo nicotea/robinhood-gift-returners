@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/coco.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #d7e9e6; }
+      body { font-family: "Inter", sans-serif; color: #153b43; }
+
+      #ground { position: absolute; inset: 0; background: #d7e9e6; z-index: 0; }
+      #floor { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: #c3dcd8; z-index: 1; }
+
+      /* Melt-o-Meter: big live temperature + mercury thermometer */
+      #temp-wrap { position: absolute; left: 960px; top: 120px; z-index: 3; }
+      #temp-num { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 200px; line-height: 1; letter-spacing: -4px; color: #153b43; font-variant-numeric: tabular-nums; }
+      #temp-label { font-family: "Inter", sans-serif; font-weight: 700; font-size: 30px; margin-top: 10px; color: #153b43; }
+      #thermo { position: absolute; left: 1660px; top: 110px; width: 120px; height: 860px; z-index: 3; }
+
+      /* Phone */
+      #phone { position: absolute; left: 400px; top: 60px; width: 480px; height: 960px; border-radius: 58px; background: #153b43; box-shadow: 0 30px 60px rgba(21, 59, 67, 0.25); z-index: 4; }
+      #cam { position: absolute; left: 416px; top: 76px; width: 448px; height: 928px; border-radius: 44px; overflow: hidden; z-index: 5; background: #b8d8d3; }
+      #cam-art { position: absolute; inset: 0; }
+      #live { position: absolute; left: 22px; top: 70px; display: flex; gap: 10px; align-items: center; }
+      #live b { background: #d9452b; color: #fff; font: 800 22px "Inter", sans-serif; padding: 6px 14px; border-radius: 10px; letter-spacing: 1px; }
+      #viewers { background: rgba(21, 59, 67, 0.55); color: #fff; font: 700 22px "Inter", sans-serif; padding: 6px 14px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+      #handle { position: absolute; left: 22px; bottom: 34px; color: #153b43; font: 800 28px "Inter", sans-serif; }
+      #handle span { display: block; font-weight: 400; font-size: 22px; }
+      .heart { position: absolute; right: 34px; bottom: 60px; font-size: 46px; opacity: 0; }
+
+      #status { position: absolute; left: 416px; top: 76px; width: 448px; height: 54px; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 0 30px; font: 700 24px "Inter", sans-serif; color: #153b43; }
+      #notch { position: absolute; left: 576px; top: 88px; width: 128px; height: 32px; border-radius: 16px; background: #153b43; z-index: 21; }
+      #batt { width: 40px; height: 20px; border: 2.5px solid currentColor; border-radius: 5px; padding: 2px; position: relative; }
+      #batt i { display: block; height: 100%; width: 80%; background: currentColor; border-radius: 2px; }
+
+      #snow { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="50" data-width="1920" data-height="1080">
+      <div id="ground"></div>
+      <div id="floor"></div>
+
+      <div id="temp-wrap">
+        <div id="temp-num">−3°C</div>
+        <div id="temp-label">Geneva, live · Melt-o-Meter</div>
+      </div>
+      <svg id="thermo" viewBox="0 0 120 860">
+        <rect x="38" y="10" width="44" height="760" rx="22" fill="#f4f9f8" stroke="#153b43" stroke-width="5" />
+        <g stroke="#153b43" stroke-width="4">
+          <line x1="86" y1="90" x2="110" y2="90" /><line x1="86" y1="390" x2="116" y2="390" /><line x1="86" y1="690" x2="110" y2="690" />
+        </g>
+        <rect id="mercury" x="50" y="540" width="20" height="250" rx="10" fill="#2f7fc1" />
+        <circle id="bulb" cx="60" cy="800" r="48" fill="#2f7fc1" stroke="#153b43" stroke-width="5" />
+      </svg>
+
+      <div id="phone"></div>
+      <div id="cam">
+        <div id="cam-art"></div>
+        <div id="live"><b>LIVE</b><span id="viewers">👁 0</span></div>
+        <div id="handle">Coco Corniche<span>@cococorniche · Geneva</span></div>
+        <div data-layout-ignore class="heart" id="h1">❤️</div><div data-layout-ignore class="heart" id="h2">🤍</div><div data-layout-ignore class="heart" id="h3">❤️</div>
+        <div data-layout-ignore class="heart" id="h4">💋</div><div data-layout-ignore class="heart" id="h5">❄️</div><div data-layout-ignore class="heart" id="h6">❤️</div>
+        <div data-layout-ignore class="heart" id="h7">🤍</div><div data-layout-ignore class="heart" id="h8">❤️</div><div data-layout-ignore class="heart" id="h9">❄️</div>
+      </div>
+
+      <div id="unlock" data-composition-id="unlock" data-composition-src="compositions/unlock.html" data-start="5.2" data-duration="6.4" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+      <div id="tips" data-composition-id="tips" data-composition-src="compositions/tips.html" data-start="11.6" data-duration="4.75" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+      <div id="dm" data-composition-id="dm" data-composition-src="compositions/dm.html" data-start="16.35" data-duration="3.2" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+      <div id="splash" data-composition-id="splash" data-composition-src="compositions/splash.html" data-start="22.3" data-duration="1.6" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+      <div id="frost" data-composition-id="frost" data-composition-src="compositions/frost.html" data-start="28.6" data-duration="6.2" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+      <div id="beg" data-composition-id="beg" data-composition-src="compositions/beg.html" data-start="34.8" data-duration="7.1" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+      <div id="melted" data-composition-id="melted" data-composition-src="compositions/melted.html" data-start="41.9" data-duration="4.1" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+
+      <div id="status" data-layout-ignore><span>Geneva</span><span id="batt"><i id="batt-level"></i></span></div>
+      <div id="notch"></div>
+
+      <div id="lyrics" data-composition-id="lyrics" data-composition-src="compositions/lyrics.html" data-start="0" data-duration="50" data-track-index="4" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index: 25"></div>
+
+      <canvas id="snow" width="1920" height="1080"></canvas>
+
+      <div id="endcard" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="46" data-duration="4" data-track-index="5" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 40"></div>
+
+      <audio id="song" src="assets/audio/song.m4a" data-start="0" data-duration="50" data-track-index="2" data-volume="1"></audio>
+    </div>
+
+    <script>
+      const MOUTH = [0.07,0.0,0.0,0.0,0.0,0.02,0.11,0.14,0.2,0.2,0.19,0.18,0.18,0.18,0.19,0.18,0.18,0.17,0.17,0.17,0.16,0.16,0.17,0.21,0.22,0.21,0.19,0.18,0.19,0.19,0.18,0.17,0.16,0.15,0.13,0.14,0.12,0.12,0.13,0.13,0.12,0.11,0.11,0.1,0.1,0.09,0.08,0.09,0.08,0.08,0.08,0.08,0.08,0.08,0.07,0.07,0.07,0.08,0.09,0.08,0.09,0.09,0.09,0.18,0.76,0.82,0.71,0.41,0.38,0.37,0.33,0.33,0.28,0.44,0.48,0.48,0.58,0.59,0.58,0.62,0.55,0.49,0.42,0.37,0.23,0.24,0.47,0.49,0.43,0.34,0.52,0.6,0.58,0.5,0.41,0.5,0.65,0.64,0.33,0.39,0.48,0.6,0.59,0.38,0.33,0.46,0.5,0.43,0.69,0.31,0.27,0.27,0.32,0.29,0.33,0.35,0.28,0.36,0.3,0.37,0.33,0.26,0.31,0.28,0.27,0.29,0.28,0.3,0.26,0.23,0.25,0.25,0.25,0.24,0.23,0.24,0.24,0.23,0.22,0.22,0.21,0.24,0.22,0.21,0.21,0.24,0.24,0.25,0.27,0.29,0.29,0.27,0.21,0.19,0.22,0.26,0.55,0.4,0.31,0.28,0.29,1,1,1,0.91,1,1,1,1,0.72,0.32,0.49,0.58,0.42,0.24,0.21,0.2,0.17,0.15,0.17,0.15,0.14,0.27,0.72,0.77,0.66,0.49,0.29,0.21,0.19,0.15,0.17,0.18,0.25,0.52,0.98,0.93,0.77,0.82,0.91,0.8,0.7,0.73,0.66,0.85,0.46,0.46,0.49,0.54,0.43,0.44,0.5,0.5,0.52,0.52,0.55,0.76,0.75,0.78,0.81,0.85,0.8,0.82,0.8,0.79,0.73,0.76,0.7,0.76,0.73,0.66,0.57,0.47,0.48,0.52,0.4,0.33,0.29,0.31,0.29,0.27,0.27,0.26,0.26,0.24,0.22,0.79,0.73,0.65,0.57,0.61,0.57,0.71,0.62,0.48,0.46,0.46,0.44,0.41,0.39,0.39,0.35,0.42,0.41,0.39,0.33,0.39,0.36,0.45,0.42,0.36,0.32,0.39,0.35,0.45,0.41,0.33,0.34,0.25,0.34,0.46,0.45,0.35,0.31,0.27,0.41,0.41,0.36,0.31,0.31,0.29,0.31,0.33,0.29,0.25,0.2,0.14,0.15,0.14,0.12,0.73,0.33,0.31,0.32,0.35,0.35,0.33,0.34,0.33,0.31,0.31,0.3,0.3,0.3,0.26,0.3,0.3,0.31,0.27,0.26,0.22,0.18,0.16,0.16,0.18,0.22,0.23,0.25,0.24,0.27,0.26,0.23,0.21,0.18,0.17,0.21,0.25,0.35,0.31,0.28,0.26,0.25,0.26,0.24,0.23,0.25,0.33,0.3,0.68,0.81,0.97,1,1,1,1,0.79,0.57,0.78,0.76,0.76,0.78,0.82,0.97,0.93,0.8,0.58,0.44,0.44,0.42,0.27,0.2,0.22,0.26,0.26,0.22,0.2,0.64,0.71,0.84,0.88,0.78,0.78,0.91,0.84,0.59,0.36,0.32,0.3,0.63,1,1,0.98,0.88,0.85,0.84,0.74,0.83,0.37,0.46,0.51,0.44,0.31,0.31,0.43,0.51,0.45,0.35,0.38,0.39,0.48,0.4,0.34,0.29,0.32,0.33,0.23,0.26,0.25,0.25,0.24,0.28,0.31,0.29,0.25,0.24,0.69,0.7,0.57,0.46,0.56,0.56,0.39,0.35,0.49,0.6,0.72,0.69,0.57,0.41,0.37,0.47,0.39,0.23,0.21,0.58,0.43,0.28,0.34,0.52,0.61,0.64,0.49,0.42,0.45,0.53,0.5,0.95,0.39,0.44,0.62,0.57,0.48,0.35,0.24,0.36,0.43,0.29,0.25,0.18,0.41,0.4,0.31,0.35,0.32,0.31,0.31,0.26,0.21,0.17,0.16,0.17,0.18,0.21,0.22,0.2,0.18,0.15,0.13,0.11,0.11,0.24,0.32,0.76,0.29,0.52,0.63,0.58,0.67,0.66,0.76,0.58,0.63,0.39,0.29,0.25,0.46,0.68,0.69,0.76,0.67,0.67,0.5,0.24,0.25,0.23,0.32,0.42,0.38,0.5,0.86,0.85,0.7,0.58,0.57,0.53,0.49,0.48,0.34,0.24,0.63,0.7,0.78,0.64,0.51,0.31,0.66,0.69,0.62,0.53,0.61,0.86,0.58,0.56,0.56,0.62,0.62,0.72,0.87,0.93,0.88,0.82,0.77,0.83,0.84,0.85,0.86,0.87,0.73,0.62,0.79,0.76,0.89,0.83,0.75,0.68,0.9,1,1,0.72,0.38,0.26,0.24,0.24,0.21,0.2,0.19,0.25,0.41,0.39,0.43,0.37,0.35,0.33,0.32,0.31,0.28,0.29,0.43,0.83,0.36,0.39,0.51,0.25,0.23,0.25,0.78,0.81,0.69,0.64,0.27,0.32,0.86,0.88,0.82,0.86,0.78,0.87,0.62,0.47,0.22,0.27,0.33,0.37,1,1,1,1,0.88,0.63,0.76,0.65,0.67,0.71,0.73,0.71,0.68,0.69,0.74,0.66,0.7,0.67,0.72,0.66,0.54,0.37,0.3,0.62,0.82,1,1,0.64,0.54,0.66,0.64,0.48,0.23,0.21,0.16,0.53,1,1,1,1,0.82,0.54,0.6,0.6,0.59,0.61,0.6,0.53,0.45,0.52,0.67,0.77,0.81,0.48,0.52,0.67,0.67,0.7,0.64,0.47,0.61,0.73,0.65,0.49,0.23,0.22,0.22,0.2,0.2,0.2,0.72,0.57,0.23,0.38,0.73,0.91,0.91,0.79,0.74,0.71,0.74,0.58,0.54,0.48,0.43,0.43,0.37,0.3,0.32,0.33,0.34,0.35,0.34,0.29,0.26,0.31,0.29,0.8,1,1,1,0.92,0.61,0.5,0.44,0.49,0.4,0.3,0.46,0.55,0.55,0.5,0.48,0.37,0.43,0.43,0.49,0.5,0.75,1,0.59,0.59,0.58,0.54,0.56,0.47,0.34,0.42,0.44,0.43,0.3,0.34,0.3,0.4,0.38,0.26,0.18,0.25,0.27,0.26,0.22,0.27,0.22,0.21,0.24,0.28,1,1,0.81,0.78,0.9,0.96,0.86,0.39,0.65,0.46,0.29,0.22,0.25,0.19,0.19,0.18,0.7,0.75,0.65,0.54,0.88,0.53,0.42,0.35,0.32,0.44,0.44,0.4,0.41,0.41,0.41,0.45,0.56,0.46,0.46,0.54,0.53,0.43,0.42,0.54,0.64,0.49,0.48,0.54,0.49,0.55,0.53,0.47,0.49,0.56,0.58,0.59,0.5,0.54,0.62,0.6,0.51,0.61,0.67,0.67,0.68,0.77,0.81,0.86,0.75,0.75,0.72,0.74,0.87,0.97,0.73,0.72,0.83,0.78,0.8,0.71,0.6,0.65,0.76,0.66,0.65,0.67,0.57,0.61,0.66,0.59,0.51,0.51,0.57,0.62,0.63,0.6,0.59,0.59,0.47,0.38,0.37,0.35,0.31,0.34,0.56,1,0.82,0.66,0.28,0.22,0.21,0.24,0.39,0.84,0.75,0.63,0.38,0.24,0.2,0.23,0.69,0.62,0.27,0.25,0.24,0.28,0.58,1,1,0.83,0.66,0.58,0.72,0.73,0.64,0.61,0.57,0.49,0.38,0.35,0.32,0.29,0.27,0.29,0.3,0.27,0.26,0.23,0.21,0.24,0.25,0.93,1,1.0,0.92,0.9,0.89,0.85,0.74,0.57,0.44,0.43,0.43,0.32,0.25,0.26,0.31,0.27,0.83,1,0.68,0.7,0.74,0.78,0.8,0.82,0.84,0.82,0.85,0.87,0.84,0.84,0.82,0.79,0.77,0.73,0.71,0.38,0.27,0.26,0.24,0.27,0.29,0.29,0.39,0.99,0.98,0.77,0.66,0.75,0.7,0.64,0.46,0.26,0.55,0.47,0.2,0.49,0.77,0.78,0.79,0.95,1,0.95,0.87,0.81,0.98,0.68,0.64,0.69,0.92,0.91,0.82,0.71,0.75,0.81,0.87,0.87,0.79,0.88,1,1,0.94,0.87,0.75,0.76,0.74,0.82,0.66,0.64,0.76,0.71,0.69,0.65,0.69,0.67,0.71,0.71,0.62,0.7,0.71,0.71,0.71,0.6,0.46,0.47,0.44,0.4,0.39,0.37,0.38,0.37,0.45,0.49,0.75,0.8,0.19,0.21,0.19,0.19,0.17,0.15,0.18,0.19,0.18,0.17,0.21,0.21,0.22,0.21,0.23,0.22,0.23,0.2,0.19,0.13,0.16,0.2,0.22,0.26,0.18,0.78,1,0.91,0.83,0.87,0.92,0.94,0.97,1,1,1,1,1,1,0.88,0.36,0.17,0.16,0.16,0.14,0.14,0.69,0.59,0.22,0.18,0.57,0.92,0.89,0.77,0.61,0.56,0.51,0.51,0.49,0.4,0.59,0.63,0.67,0.62,0.59,0.66,0.75,0.76,0.81,0.77,0.63,0.54,0.65,0.75,0.76,0.69,0.6,0.53,0.54,0.53,0.54,0.53,0.47,0.47,0.53,0.51,0.48,0.46,0.43,0.43,0.43,0.42,0.39,0.39,0.37,0.39,0.49,0.53,0.51,0.47,0.38,0.39,0.44,0.46,0.45,0.42,0.41,0.39,0.38,0.39,0.43,0.43,0.41,0.44,0.5,0.48,0.42,0.32,0.24,0.28,0.32,0.32,0.3,0.29,0.31,0.41,0.43,0.43,0.42,0.4,0.36,0.44,0.39,0.5,0.49,0.41,0.39,0.4,0.41,0.47,0.39,0.43,0.44,0.47,0.44,0.41,0.41,0.39,0.41,0.35,0.41,0.39,0.4,0.42,0.41,0.44,0.42,0.38,0.36,0.42,0.41,0.46,0.37,0.37,0.38,0.43,0.44,0.41,0.39,0.38,0.35,0.39,0.36,0.42,0.34,0.31,0.41,0.36,0.36,0.4,0.26,0.08,0.1,0.11,0.13,0.14,0.13,0.09,0.19,0.15,0.4,0.69,0.67,0.6,0.57,0.52,0.51,0.47,0.43,0.45,0.44,0.38,0.3,0.2,0.18,0.19,0.24,0.29,0.27,0.17,0.1,0.11,0.13,0.14,0.09,0.06,0.09,0.37,0.6,0.56,0.46,0.35,0.27,0.22,0.17,0.14,0.1,0.09,0.08,0.08,0.08,0.08,0.09,0.1,0.09,0.06,0.04,0.05,0.41,0.62,0.35,0.41,0.58,0.52,0.48,0.47,0.45,0.42,0.5,0.56,0.57,0.6,0.56,0.57,0.55,0.53,0.48,0.46,0.5,0.46,0.42,0.43,0.38,0.43,0.39,0.4,0.39,0.39,0.35,0.33,0.29,0.3,0.29,0.3,0.26,0.26,0.29,0.31,0.28,0.32,0.35,0.35,0.33,0.25,0.25,0.27,0.55,0.9,0.3,0.31,0.32,0.32,0.26,0.28,0.27,0.27,0.27,0.29,0.31,0.37,0.33,0.34,0.32,0.36,0.34,0.34,0.29,0.27,0.27,0.29,0.36,0.42,0.41,0.35,0.33,0.32,0.31,0.29,0.27,0.26,0.27,0.28,0.53,0.5,0.29,0.32,0.32,0.35,0.29,0.36,0.31,0.32,0.31,0.31,0.49,0.48,0.29,0.3,0.36,0.39,0.38,0.36,0.39,0.44,0.36,0.38,0.37,0.38,0.34,0.39,0.37,0.43,0.42,0.44,0.42,0.45,0.5,0.51,0.55,0.43,0.45,0.39,0.31,0.31,0.29,0.31,0.33,0.39,0.33,0.35,0.35,0.37,0.34,0.31,0.3,0.3,0.31,0.35,0.32,0.35,0.38,0.35,0.64,0.74,0.32,0.32,0.34,0.33,0.31,0.3,0.28,0.27,0.26,0.26,0.24,0.21,0.19,0.21,0.2,0.21,0.2,0.21,0.26,0.29,0.29,0.29,0.29,0.27,0.26,0.27,0.26,0.27,0.3,0.31,0.3,0.29,0.31,0.29,0.28,0.27,0.27,0.27,0.25,0.2,0.17,0.17,0.19,0.21,0.23,0.2,0.2,0.26,0.25,0.24,0.24,0.22,0.2,0.19,0.18,0.19,0.19,0.17,0.18,0.18,0.18,0.19,0.18,0.17,0.16,0.16,0.16,0.15,0.15,0.14,0.13,0.13,0.14,0.13,0.13,0.14,0.13,0.14,0.12,0.12,0.12,0.12,0.12,0.1,0.1,0.1,0.09,0.08,0.09,0.08,0.08,0.08,0.08,0.08,0.09,0.03];
+      document.getElementById("cam-art").innerHTML = window.cocoSVG("cam");
+
+      // Temperature over the song (°C). Crosses 0 on "Come in from the cold".
+      const TEMP = [[0, -3], [11.6, -2], [16.35, -0.6], [18, 0], [22.3, 1], [34.8, 2.4], [41.9, 4], [50, 4]];
+      const MELT = [[0, 0], [16.35, 0.05], [22.3, 0.3], [34.8, 0.5], [41.9, 0.75], [50, 0.75]];
+      const VIEW = [[0, 0], [0.3, 12], [5, 1240], [22.3, 3400], [41.9, 9800], [50, 9800]];
+      const BATT = [[0, 0.82], [34.8, 0.2], [38.2, 0.01], [50, 0.01]];
+      const lerpKeys = (k, t) => {
+        for (let i = 1; i < k.length; i++) if (t <= k[i][0]) {
+          const [t0, v0] = k[i - 1], [t1, v1] = k[i];
+          return v0 + (v1 - v0) * ((t - t0) / (t1 - t0 || 1));
+        }
+        return k[k.length - 1][1];
+      };
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const groundMix = gsap.utils.interpolate("#d7e9e6", "#f1d6c2");
+      const floorMix = gsap.utils.interpolate("#c3dcd8", "#e6bfa4");
+      const fmtK = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(Math.round(n)));
+
+      const $ = (id) => document.getElementById(id);
+      const mouth = $("cam-mouth"), eyes = $("cam-eyes"), coco = $("cam-coco"), head = $("cam-head"), puddle = $("cam-puddle");
+      const d1 = $("cam-drip1"), d2 = $("cam-drip2");
+
+      // Seeded snowfall for "make it snow" (41.14 s on).
+      const SNOW_T0 = 41.14, SNOW_T1 = 46;
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const FLAKES = Array.from({ length: 220 }, () => ({ x: rnd() * 1920, y: rnd() * 1080, r: 3 + rnd() * 9, v: 120 + rnd() * 260, sway: rnd() * 6.28 }));
+      const ctx = $("snow").getContext("2d");
+
+      function render(t) {
+        const temp = lerpKeys(TEMP, t);
+        const warm = clamp((temp + 3) / 7, 0, 1);
+        $("ground").style.background = groundMix(warm);
+        $("floor").style.background = floorMix(warm);
+        const r = Math.round(temp);
+        $("temp-num").textContent = (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r) + "°C";
+        $("temp-num").style.color = temp > 0.05 ? "#b84e17" : "#153b43";
+        // thermometer: −5 → y 690, +5 → y 90
+        const top = 690 - ((temp + 5) / 10) * 600;
+        $("mercury").setAttribute("y", top);
+        $("mercury").setAttribute("height", 800 - top);
+        const merc = temp > 0.05 ? "#e9853f" : "#2f7fc1";
+        $("mercury").setAttribute("fill", merc);
+        $("bulb").setAttribute("fill", merc);
+
+        // Coco rig
+        const f = clamp(Math.round(t * 30), 0, MOUTH.length - 1);
+        const singing = t > 5.2 && t < 41.9;
+        const open = singing ? clamp((MOUTH[f] - 0.45) / 0.55, 0, 1) : 0;
+        mouth.setAttribute("ry", 4 + 24 * open);
+        mouth.setAttribute("rx", 24 - 6 * open);
+        const blink = ((t + 2.1) % 3.2) < 0.13;
+        gsap.set(eyes, { scaleY: blink ? 0.1 : 1, svgOrigin: "-4 340" });
+        const m = lerpKeys(MELT, t);
+        const inChorus = t > 22.3 && t < 41.9;
+        const bp = (t % 0.4) / 0.4;
+        const bounce = inChorus ? Math.exp(-bp * 7) * 10 : Math.exp(-bp * 7) * 3;
+        gsap.set(coco, { scaleY: 1 - 0.42 * m, scaleX: 1 + 0.14 * m, svgOrigin: "224 838" });
+        gsap.set(head, { y: bounce, rotation: Math.sin(t * 1.3) * 3, svgOrigin: "224 470" });
+        puddle.setAttribute("rx", 150 + 120 * m);
+        puddle.setAttribute("ry", 22 + 16 * m);
+        const dp = (t * 0.8) % 1, dp2 = (t * 0.8 + 0.5) % 1;
+        d1.setAttribute("cy", 700 + 130 * dp); d1.setAttribute("opacity", m > 0.1 ? 1 - dp : 0);
+        d2.setAttribute("cy", 720 + 110 * dp2); d2.setAttribute("opacity", m > 0.1 ? 1 - dp2 : 0);
+
+        $("viewers").textContent = "👁 " + fmtK(lerpKeys(VIEW, t));
+        $("batt-level").style.width = Math.round(lerpKeys(BATT, t) * 100) + "%";
+        $("batt").style.color = lerpKeys(BATT, t) < 0.1 ? "#d9452b" : "#153b43";
+
+        // snowfall
+        ctx.clearRect(0, 0, 1920, 1080);
+        if (t >= SNOW_T0 && t < SNOW_T1) {
+          const e = t - SNOW_T0;
+          const dens = clamp(e / 0.5, 0, 1);
+          ctx.fillStyle = "#ffffff";
+          FLAKES.forEach((fl, i) => {
+            if (i / FLAKES.length > dens) return;
+            const y = ((fl.y - 1080 + fl.v * e) % 1180 + 1180) % 1180 - 50;
+            const x = fl.x + Math.sin(fl.sway + e * 1.6) * 30;
+            ctx.beginPath(); ctx.arc(x, y, fl.r, 0, 6.283); ctx.fill();
+          });
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: 50, duration: 50, ease: "none", onUpdate: () => render(clock.t) }, 0);
+
+      // Hearts float up from the bottom-right of the live cam
+      [[1.2, "h1"], [1.9, "h2"], [2.6, "h3"], [3.6, "h4"], [4.3, "h5"], [23.1, "h6"], [24.7, "h7"], [26.3, "h8"], [27.9, "h9"]].forEach(([at, id], i) => {
+        tl.fromTo("#" + id, { y: 0, x: 0, opacity: 0, scale: id === "h4" ? 1.6 : 1 },
+          { y: -340, x: (i % 2 ? -40 : 20), opacity: 1, duration: 0.35, ease: "power2.out" }, at);
+        tl.to("#" + id, { y: -520, opacity: 0, duration: 0.9, ease: "power1.in" }, at + 0.35);
+      });
+
+      // Chorus: punch-in on the camera every bar, alternating
+      for (let b = 0; b < 4; b++) {
+        const at = 23.9 + b * 1.6;
+        tl.to("#cam-art", { scale: b % 2 ? 1 : 1.18, duration: 0.18, ease: "power3.out" }, at);
+      }
+      tl.to("#cam-art", { scale: 1, duration: 0.3, ease: "power3.inOut" }, 34.6);
+
+      // The live cam hides while a full-screen app scene covers it
+      gsap.set("#cam-art", { transformOrigin: "50% 38%" });
+      [[5.2, 19.55], [22.3, 23.9], [41.9, 50]].forEach(([a, b]) => {
+        tl.set("#cam", { visibility: "hidden" }, a);
+        tl.set("#cam", { visibility: "visible" }, b);
+      });
+      tl.set("#handle, #live", { opacity: 0 }, 34.8);
+      tl.set("#handle, #live", { opacity: 1 }, 41.9);
+
+      // Phone shakes on the big hit (41.14)
+      tl.fromTo("#phone, #cam, #status, #notch", { x: 0 }, { x: 14, duration: 0.05, repeat: 5, yoyo: true, ease: "none" }, 41.14);
+
+      render(0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

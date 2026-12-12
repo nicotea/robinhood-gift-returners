@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #dm-scr { position: absolute; left: 416px; top: 76px; width: 448px; height: 928px; border-radius: 44px; overflow: hidden; background: #f3f7f6; font-family: "Inter", sans-serif; color: #153b43; }
+    #dm-in { position: absolute; inset: 0; }
+    #dm-top { position: absolute; left: 0; right: 0; top: 54px; height: 92px; border-bottom: 2px solid #dbe7e5; display: flex; align-items: center; gap: 14px; padding: 0 24px; }
+    #dm-av { width: 56px; height: 56px; border-radius: 50%; background: #fffefa; border: 4px solid #ae4452; }
+    #dm-top b { font-size: 24px; display: block; }
+    #dm-top span { font-size: 22px; color: #d9452b; font-weight: 700; }
+    .dm-b { position: absolute; max-width: 320px; padding: 16px 22px; border-radius: 26px; font-size: 26px; font-weight: 500; line-height: 1.3; opacity: 0; }
+    .dm-fan { left: 24px; background: #dbe7e5; border-bottom-left-radius: 8px; }
+    .dm-coco { right: 24px; background: #153b43; color: #fff; border-bottom-right-radius: 8px; }
+    #dm-1 { top: 210px; } #dm-type { top: 320px; } #dm-2 { top: 320px; } #dm-3 { top: 450px; }
+    #dm-type { right: 24px; background: #153b43; color: #fff; letter-spacing: 4px; }
+  </style>
+  <div id="root" data-composition-id="dm" data-width="1920" data-height="1080">
+    <div id="dm-scr">
+      <div id="dm-in">
+        <div id="dm-top"><div id="dm-av"></div><div><b>Coco Corniche</b><span>0°C · melting soon</span></div></div>
+        <div class="dm-b dm-fan" id="dm-1">u ok? 🥺</div>
+        <div class="dm-b dm-coco" id="dm-type">•••</div>
+        <div class="dm-b dm-coco" id="dm-2">it's 0°C in here 💦</div>
+        <div class="dm-b dm-fan" id="dm-3">tipping rn ❄️</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#dm-in", { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0);
+    tl.fromTo("#dm-1", { opacity: 0, scale: 0.6, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 0.25);
+    tl.fromTo("#dm-type", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.75);
+    tl.to("#dm-type", { opacity: 0, duration: 0.1 }, 1.25);
+    tl.fromTo("#dm-2", { opacity: 0, scale: 0.6, transformOrigin: "100% 100%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 1.25);
+    tl.fromTo("#dm-3", { opacity: 0, scale: 0.6, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 1.85);
+    window.__timelines["dm"] = tl;
+  </script>
+</template>
