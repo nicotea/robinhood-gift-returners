@@ -1,16 +1,19 @@
-# Only Flakes app skeleton
+# Only Flakes
 
-Open `index.html` in a browser, or run this command from the repository root and open http://localhost:8000/:
+Open `index.html` in a browser, or run this command from the repository root and open <http://localhost:8000/>:
 
 ```sh
 python3 -m http.server 8000 --directory app
 ```
 
-The demo includes a feed, creator profiles, members-only posts, snowball tipping, the Melt-o-Meter and a leaderboard. Subscriptions and the snowball balance are saved in your browser.
+The feed has seven snowmen and seven snowwomen, each with a public portrait and a members-only accessory reveal. Use **After Dark** to find Birch Vice and Madame Rime. Open a profile and choose **Subscribe (demo)** to see the second portrait.
+
+![Only Flakes After Dark feed preview](after-dark-preview.webp)
 
 - `index.html` contains the app shell and navigation.
 - `app.css` handles the desktop and mobile layouts.
-- `app.js` contains the demo creator data, screen rendering and interactions.
-- `creators.png` is the current creator art sheet.
+- `app.js` handles the feed, tipping, the Melt-o-Meter and subscriptions.
+- `creators.js` contains the roster, demo weather and post copy.
+- `portraits/` holds the ImageGen contact sheets. Public looks are on the top row and reveals are on the bottom.
 
-The skeleton uses sample weather and posts. The weather readings, creator art and post text are the integration points for the rest of the team.
+Subscriptions and snowballs are saved in the browser. The demo serves all artwork as static files and simulates members-only access.

@@ -1,9 +1,3 @@
-const creators = [
-  { id: 'drift', name: 'Big Drift', handle: 'bigdrift', kind: 'Snowmen', city: 'Oslo', temp: -4, mass: 84, art: 'Snowman with sculpted snow abs, an orange scarf and flexed branch arms', teaser: 'Branch day', caption: 'Two sets of log curls and the scarf barely survived.', locked: 'Scarf off, branches out', reveal: 'The scarf is off. The arms are sustainably sourced.' },
-  { id: 'frostina', name: 'Frostina', handle: 'frostina', kind: 'Snowwomen', city: 'Geneva', temp: 1, mass: 42, art: 'Snowwoman with lavender earmuffs and purple sunglasses outside a snowy chalet', teaser: 'Chalet fit check', caption: 'One degree above freezing and I still look like this.', locked: 'The earmuff reveal', reveal: 'Lavender earmuffs off. Pinecone earrings on.' },
-  { id: 'slush', name: 'Slush Daddy', handle: 'slushdaddy', kind: 'Snowmen', city: 'Zürich', temp: -1, mass: 69, art: 'Snowman with sculpted snow abs, blue ski goggles and thick branch arms', teaser: 'Goggles after dark', caption: 'The vest stays open until the lift closes.', locked: 'Goggle drawer tour', reveal: 'Sixteen pairs and somehow I still can’t find the blue ones.' },
-  { id: 'coco', name: 'Coco Flurry', handle: 'cocoflurry', kind: 'Snowwomen', city: 'Dubai', temp: 26, mass: 0 }
-];
 const app = document.querySelector('#app');
 const notice = document.querySelector('#notice');
 const storageKey = 'only-flakes-app-design-v1';
@@ -49,9 +43,14 @@ function meter(creator, scope) {
   return `<div class="meter"><label for="${id}"><span>Snow remaining</span><strong>${value}%</strong></label><meter id="${id}" min="0" max="100" value="${value}"></meter></div>`;
 }
 
-function portrait(creator, style) {
+function portrait(creator, style, reveal = false) {
   if (creator.mass === 0) return `<div class="portrait melted-art ${style}" role="img" aria-label="Melted snowperson, a puddle with a carrot"><span aria-hidden="true">🥕</span></div>`;
-  return `<div class="portrait ${creator.id} ${style}" role="img" aria-label="${creator.art}"></div>`;
+  // Each sheet has equal-width portraits, with public looks above the reveals.
+  const columns = creator.sheet.endsWith('-a') ? 4 : 3;
+  const x = (creator.column * 100) / (columns - 1);
+  const y = reveal ? 100 : 0;
+  const label = reveal ? `${creator.name} in the members-only accessory reveal` : creator.art;
+  return `<div class="portrait ${style}" role="img" aria-label="${label}" style="--ratio:${3 / columns};--columns:${columns};--x:${x}%;--y:${y}%;--sheet:url(portraits/${creator.sheet}.webp)"><span class="portrait-tile" aria-hidden="true"></span></div>`;
 }
 
 function mini(creator) {
@@ -66,6 +65,7 @@ function post(creator) {
     <div class="post-body">
       ${portrait(creator, 'post-art')}
       <div class="post-copy">
+        ${creator.afterDark ? '<p class="after-dark">After Dark</p>' : ''}
         <h2>${melted ? 'Gone but not forgotten.' : creator.teaser}</h2>
         <p>${melted ? 'Coco Flurry is officially a puddle.' : creator.caption}</p>
         ${melted ? '' : `<p class="post-type">${icon(subscribed ? 'ticket' : 'lock')} ${subscribed ? 'Members-only post unlocked' : 'Members-only post available'}</p>`}
@@ -88,7 +88,7 @@ function meltPanel() {
   return `<aside class="sidebar" aria-labelledby="melt-title"><section class="panel">
     <h2 id="melt-title">Melt-o-Meter</h2>
     <p>Demo weather · Snowballs slow melting</p>
-    <div class="meter-list">${creators.map(creator => `<div class="weather-row">
+    <div class="meter-list">${creators.slice(0, 4).map(creator => `<div class="weather-row">
       <a href="#creator/${creator.id}">${mini(creator)}</a>${weather(creator)}${meter(creator, 'sidebar')}
     </div>`).join('')}</div>
     <a class="sidebar-link" href="#rank">See leaderboard ${icon('arrow')}</a>
@@ -96,11 +96,11 @@ function meltPanel() {
 }
 
 function feed() {
-  const visible = creators.filter(creator => filter === 'All' || creator.kind === filter);
+  const visible = creators.filter(creator => filter === 'All' || creator.kind === filter || (filter === 'After Dark' && creator.afterDark));
   return `<div class="layout">
     <section class="main-column" aria-labelledby="feed-title">
       <div class="page-top"><h1 id="feed-title">Feed</h1>
-        <div class="filters" role="group" aria-label="Filter creators">${['All', 'Snowmen', 'Snowwomen'].map(kind => `<button type="button" data-action="filter" data-kind="${kind}" aria-pressed="${kind === filter}">${kind}</button>`).join('')}</div>
+        <div class="filters" role="group" aria-label="Filter creators">${['All', 'Snowmen', 'Snowwomen', 'After Dark'].map(kind => `<button type="button" data-action="filter" data-kind="${kind}" aria-pressed="${kind === filter}">${kind}</button>`).join('')}</div>
       </div>
       <div class="posts">${visible.map(post).join('')}</div>
     </section>
@@ -116,7 +116,7 @@ function profile(creator) {
     <section class="profile">
       ${portrait(creator, 'profile-art')}
       <div class="profile-copy">
-        ${weather(creator)}
+        <div class="profile-labels">${weather(creator)}${creator.afterDark ? '<span class="after-dark">After Dark</span>' : ''}</div>
         <h1>${creator.name}</h1>
         <p class="handle">@${creator.handle} · ${creator.city}</p>
         <p>${melted ? 'Melted. Gone but not forgotten.' : creator.caption}</p>
@@ -127,9 +127,12 @@ function profile(creator) {
         </div>`}
       </div>
     </section>
-    ${melted ? '' : `<section class="panel premium ${subscribed ? 'unlocked' : ''}">
-      <div class="premium-icon">${icon(subscribed ? 'ticket' : 'lock')}</div>
-      <div><h2>${creator.locked}</h2><p>${subscribed ? creator.reveal : 'Subscribe to unlock this post.'}</p></div>
+    ${melted ? '' : `<section class="panel premium ${subscribed ? 'unlocked' : ''}" aria-labelledby="premium-title">
+      <div class="premium-copy">
+        <div class="premium-icon">${icon(subscribed ? 'ticket' : 'lock')}</div>
+        <div><h2 id="premium-title" tabindex="-1">${creator.locked}</h2><p>${subscribed ? creator.reveal : 'Subscribe to see the second portrait.'}</p></div>
+      </div>
+      ${subscribed ? portrait(creator, 'reveal-art', true) : ''}
     </section>`}
   </div>${meltPanel()}</div>`;
 }
@@ -205,6 +208,12 @@ app.addEventListener('click', event => {
   }
   saveState();
   render();
+  if (action === 'subscribe') {
+    const heading = app.querySelector('#premium-title');
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
+    return;
+  }
   const next = app.querySelector(`button[data-action="${action}"][data-creator="${id}"]:not(:disabled)`);
   (next || app).focus({ preventScroll: true });
 });
