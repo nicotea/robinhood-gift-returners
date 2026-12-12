@@ -9,7 +9,7 @@ Based on the two journeys in [JOURNEYS.md](JOURNEYS.md) and the app in [app/](ap
 Already in `app/`:
 
 - Feed with All, Snowmen and Snowwomen filters, profiles, My passes and leaderboard
-- 4 creators in `creators.js`, with art and a puddle for Coco Flurry
+- 14 creators in `creators.js`, with portrait sheets, reveals, chalet photo posts and a puddle for Coco Flurry
 - Live temperatures from Open-Meteo, with built-in estimates as backup
 - Free subscription that unlocks a blurred members-only post
 - Tipping: 30 snowballs, 1 per tip, +5% snow
@@ -44,7 +44,7 @@ Tasks 1 and 2 matter most: without them the "watch them melt" and "see them save
 
 | Step | Done when | Status |
 |---|---|---|
-| Opens the feed | 4 creators show with temperature, label and mass | Built |
+| Opens the feed | 14 creators show with temperature, label and mass | Built |
 | Picks a creator | Filters work and a profile opens | Built |
 | Sees a blurred post | The members-only text is hidden | Built |
 | Subscribes | The post shows and the creator appears in My passes | Built |

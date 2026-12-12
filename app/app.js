@@ -5,6 +5,7 @@ import { makeMedia, disposeMedia } from './media.js';
 import { startSnow, flash } from './anim.js';
 
 const icons = {
+  creators: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
   home: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z"/>',
   ticket: '<path d="M4 6h16a1 1 0 0 1 1 1v3a2 2 0 1 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 1 0 0-4V7a1 1 0 0 1 1-1ZM9 6v2m0 3v2m0 3v2"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a3 3 0 0 0 4 3m8-5h4v2a3 3 0 0 1-4 3m-4 2v6m-4 0h8"/>',
@@ -28,6 +29,14 @@ const notice = document.querySelector('#notice');
 const storageKey = 'only-flakes-app-design-v1';
 const state = loadState();
 let filter = 'All';
+let activeList = 'feed';
+const listLabels = { feed: 'Home', creators: 'Creators', passes: 'My passes', rank: 'Leaderboard' };
+const albumPhotos = [
+  { title: 'Over the shoulder', pose: 'looking back over her shoulder on a chalet bed' },
+  { title: 'Pillow talk', pose: 'resting on her elbows with her snow boots in the air' },
+  { title: 'By the wall', pose: 'glancing sideways with both branch hands against the wall' },
+  { title: 'One more look', pose: 'reclining with a knee raised and her arms overhead' }
+];
 let heatPreview = false;
 let noticeTimer;
 
@@ -83,13 +92,25 @@ function meter(creator, compact = false) {
   </div>`;
 }
 
-function art(creator, variant, label = true) {
-  const a11y = label ? `role="img" aria-label="${isMelted(creator) ? 'A puddle with a carrot in it' : creator.art}"` : 'aria-hidden="true"';
+// One tile from a two-row sheet. --ratio is the tile's width / height.
+function sheetTile(sheet, columns, column, row, ratio, variant, a11y) {
+  const x = columns > 1 ? (column * 100) / (columns - 1) : 0;
+  return `<div class="art ${variant}" ${a11y} style="--sheet:url(portraits/${sheet}.webp);--columns:${columns};--ratio:${ratio};--x:${x}%;--y:${row * 100}%"><span class="art-tile"></span></div>`;
+}
+
+function art(creator, variant, label = true, { reveal = false } = {}) {
+  const text = isMelted(creator) ? 'A puddle with a carrot in it' : reveal ? `${creator.name} in the members-only accessory reveal` : creator.art;
+  const a11y = label ? `role="img" aria-label="${text}"` : 'aria-hidden="true"';
   if (isMelted(creator)) {
     return `<div class="art puddle ${variant}" ${a11y}><span class="puddle-pool"><span class="puddle-coal"></span><span class="puddle-carrot">🥕</span><span class="puddle-coal"></span></span></div>`;
   }
-  return `<div class="art ${creator.id} ${variant}" ${a11y}></div>`;
+  // The "-a" sheets hold four portrait tiles per row; the others hold three square tiles.
+  const columns = creator.sheet.endsWith('-a') ? 4 : 3;
+  return sheetTile(creator.sheet, columns, creator.column, reveal ? 1 : 0, 3 / columns, variant, a11y);
 }
+
+const afterDarkChip = creator => (creator.afterDark ? '<span class="chip after-dark">After Dark</span>' : '');
+const hasAlbum = creator => creator.kind === 'Snowwomen';
 
 function avatar(creator, size = '') {
   return `<span class="avatar-ring ${mood(creator)} ${size}">${art(creator, 'avatar', false)}</span>`;
@@ -119,8 +140,8 @@ function tipButton(creator, variant = 'act') {
 function post(creator, index = 0) {
   const melted = isMelted(creator);
   return `<article class="post" style="--i:${index}">
-    <header class="post-head">${byline(creator)}<span class="post-meta">${weather(creator)}<time>${creator.ago}</time></span></header>
-    <p class="post-text">${melted ? '<strong>Gone but not forgotten.</strong> Coco Flurry is officially a puddle.' : `<strong>${creator.teaser}.</strong> ${creator.caption}`}</p>
+    <header class="post-head">${byline(creator)}<span class="post-meta">${afterDarkChip(creator)}${weather(creator)}<time>${creator.ago}</time></span></header>
+    <p class="post-text">${melted ? `<strong>Gone but not forgotten.</strong> ${creator.name} is officially a puddle. Her photos are still in the archive.` : `<strong>${creator.teaser}.</strong> ${creator.caption}`}</p>
     <a class="media" href="#creator/${creator.id}" aria-label="Open ${creator.name}’s profile">${art(creator, 'post-art')}</a>
     <footer class="post-foot">
       ${likeButton(creator)}
@@ -144,14 +165,14 @@ function lockedPost(creator) {
   return `<article class="post locked-post ${open ? 'is-open' : ''}" style="--i:0">
     <header class="post-head">${byline(creator)}<span class="post-meta"><span class="chip members">${icon(open ? 'unlock' : 'lock')}Members only</span></span></header>
     ${open
-      ? `<p class="post-text"><strong>${creator.locked}.</strong> ${creator.reveal}</p><div class="media">${art(creator, 'post-art reveal-art')}</div>`
+      ? `<p class="post-text"><strong>${creator.locked}.</strong> ${creator.reveal}</p><div class="media">${art(creator, 'post-art reveal-art', true, { reveal: true })}</div>`
       : `<div class="post-text redacted" aria-hidden="true"><span></span><span></span></div>
         <div class="media vault">
           ${art(creator, 'post-art blurred', false)}
           <div class="vault-overlay">
             <span class="vault-lock">${icon('lock')}</span>
             <p class="vault-title">${creator.locked}</p>
-            <p class="vault-meta">${icon('image')} 1 photo · Subscribe to see this post</p>
+            <p class="vault-meta">${icon('image')} ${hasAlbum(creator) ? '5 photos' : '1 photo'} · Subscribe to see this post</p>
             <button type="button" class="pill" data-action="subscribe" data-creator="${creator.id}">Unlock with a free pass</button>
           </div>
         </div>`}
@@ -163,9 +184,41 @@ function columnHeader(title, extra = '') {
   return `<div class="col-head"><h1 id="page-title">${title}</h1>${extra}</div>`;
 }
 
+// Chalet set: one post per photo, cut from a 2×2 album sheet.
+function albumPosts(creator) {
+  const label = isMelted(creator) ? 'Before the melt' : 'Members only';
+  return albumPhotos.map(({ title, pose }, index) => `<article class="post album-post" style="--i:${index + 1}">
+    <header class="post-head">${byline(creator)}<span class="post-meta"><span class="chip members">${icon(isMelted(creator) ? 'image' : 'unlock')}${label}</span></span></header>
+    <p class="post-text"><strong>${title}.</strong> Chalet set, photo ${index + 1} of ${albumPhotos.length}.</p>
+    <div class="media">${sheetTile(`albums/${creator.id}`, 2, index % 2, Math.floor(index / 2), 1.5, 'post-art album-art', `role="img" aria-label="${creator.name} ${pose}"`)}</div>
+  </article>`).join('');
+}
+
+function snowGlobe(creator) {
+  return `<div class="globe-stage">
+    <div class="snow-globe">${art(creator, 'globe-art')}<span class="globe-flurry" aria-hidden="true"></span></div>
+    <div class="globe-base"><button type="button" data-action="shake" data-creator="${creator.id}">${icon('snowball')}<span>Shake globe</span></button></div>
+  </div>`;
+}
+
+function shakeGlobe() {
+  const globe = app.querySelector('.snow-globe');
+  if (!globe || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const flurry = globe.querySelector('.globe-flurry');
+  for (const element of [globe, flurry]) element.getAnimations().forEach(animation => animation.cancel());
+  globe.animate(
+    [{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-2deg)' }, { transform: 'rotate(0)' }],
+    { duration: 480, easing: 'ease-in-out' }
+  );
+  flurry.animate(
+    [{ opacity: 0, transform: 'translateY(-32px)' }, { opacity: 1, offset: 0.2 }, { opacity: 0, transform: 'translateY(60px)' }],
+    { duration: 1300, easing: 'ease-out' }
+  );
+}
+
 function feed() {
-  const visible = creators.filter(creator => filter === 'All' || creator.kind === filter);
-  const tabs = `<div class="tabs" role="group" aria-label="Filter creators">${['All', 'Snowmen', 'Snowwomen'].map(kind => `<button type="button" data-action="filter" data-kind="${kind}" aria-pressed="${kind === filter}">${kind}</button>`).join('')}</div>`;
+  const visible = creators.filter(creator => filter === 'All' || creator.kind === filter || (filter === 'After Dark' && creator.afterDark));
+  const tabs = `<div class="tabs" role="group" aria-label="Filter creators">${['All', 'Snowmen', 'Snowwomen', 'After Dark'].map(kind => `<button type="button" data-action="filter" data-kind="${kind}" aria-pressed="${kind === filter}">${kind}</button>`).join('')}</div>`;
   return `${columnHeader('Home', tabs)}
     <div class="stream">${visible.map((creator, index) => post(creator, index) + mediaCards(creator)).join('')}</div>`;
 }
@@ -173,21 +226,23 @@ function feed() {
 function profile(creator) {
   const melted = isMelted(creator);
   const subscribed = isSubscribed(creator);
-  const postCount = melted ? 1 : 2;
+  const album = hasAlbum(creator) && (melted || subscribed);
+  const postCount = (melted ? 1 : 2) + (album ? albumPhotos.length : 0);
   return `<section class="profile" aria-labelledby="page-title">
     <div class="cover">
       ${art(creator, 'cover-art', false)}
       <div class="cover-bar">
-        <a class="round-back" href="#feed" aria-label="Back to home">${icon('back')}</a>
+        <a class="round-back" href="#${activeList}" aria-label="Back to ${listLabels[activeList]}">${icon('back')}</a>
         <span class="cover-title"><strong>${creator.name}${verified}</strong><small>${postCount} ${postCount === 1 ? 'post' : 'posts'} · ${(creator.likes + (state.likes[creator.id] ? 1 : 0)).toLocaleString('en')} likes</small></span>
       </div>
     </div>
     <div class="profile-body">
-      <div class="profile-avatar">${avatar(creator, 'xl')}${weather(creator)}</div>
+      <div class="profile-avatar">${avatar(creator, 'xl')}<span class="profile-chips">${afterDarkChip(creator)}${weather(creator)}</span></div>
       <h1 id="page-title" class="profile-name">${creator.name}${verified}</h1>
       <p class="handle">@${creator.handle} · ${melted ? 'Last seen in' : 'Freezing in'} ${creator.city}</p>
       <p class="bio">${melted ? 'Melted. Gone but not forgotten.' : creator.bio}</p>
       ${meter(creator)}
+      ${snowGlobe(creator)}
       ${melted ? '' : `<div class="sub-card">
         <p class="eyebrow">Subscription</p>
         ${subscribed
@@ -197,7 +252,7 @@ function profile(creator) {
       </div>`}
     </div>
     <div class="profile-tabs" role="presentation"><span aria-current="true">${postCount} ${postCount === 1 ? 'post' : 'posts'}</span></div>
-    <div class="stream">${melted ? post(creator) : lockedPost(creator) + post(creator, 1) + mediaCards(creator)}</div>
+    <div class="stream">${melted ? post(creator) : lockedPost(creator)}${album ? albumPosts(creator) : ''}${melted ? '' : post(creator, 1) + mediaCards(creator)}</div>
   </section>`;
 }
 
@@ -206,8 +261,16 @@ function creatorCard(creator, index = 0) {
     ${art(creator, 'cover-art', false)}
     <span class="card-shade"></span>
     <span class="card-id">${avatar(creator)}<span><strong>${creator.name}${verified}</strong><small>@${creator.handle}</small></span></span>
-    <span class="card-chip">${isSubscribed(creator) ? 'Pass active' : isMelted(creator) ? 'Melted' : 'Free'}</span>
+    <span class="card-chip">${isSubscribed(creator) ? 'Pass active' : isMelted(creator) ? 'Melted' : creator.afterDark ? 'After Dark' : 'Free'}</span>
   </a>`;
+}
+
+function gallery() {
+  return `${columnHeader('Creators', `<span class="col-count">${creators.length} snowpeople</span>`)}
+    ${['Snowmen', 'Snowwomen'].map(kind => `<section class="gallery-group" aria-labelledby="gallery-${kind.toLowerCase()}">
+      <h2 class="panel-title" id="gallery-${kind.toLowerCase()}">${kind}</h2>
+      <div class="card-grid">${creators.filter(creator => creator.kind === kind).map(creatorCard).join('')}</div>
+    </section>`).join('')}`;
 }
 
 function passes() {
@@ -235,7 +298,8 @@ function rank() {
 }
 
 function sidebar(current) {
-  const suggestions = creators.filter(creator => creator !== current && !isSubscribed(creator) && !isMelted(creator));
+  const suggestions = creators.filter(creator => creator !== current && !isSubscribed(creator) && !isMelted(creator)).slice(0, 3);
+  const meltWatch = creators.filter((creator, index) => index < 4 || isMelted(creator) || creator === current);
   return `${suggestions.length ? `<section class="panel">
       <h2 class="panel-title">Suggestions</h2>
       <div class="card-stack">${suggestions.map(creatorCard).join('')}</div>
@@ -245,7 +309,7 @@ function sidebar(current) {
       <p class="panel-note">City temperatures from Open-Meteo. Every snowball tip adds 5% snow.</p>
       <button type="button" class="heat ${heatPreview ? 'on' : ''}" data-action="heat" aria-pressed="${heatPreview}">${icon('temp')}<span>${heatPreview ? 'End heat preview' : 'Preview +35°C for 10 seconds'}</span></button>
       ${heatPreview ? '<p class="panel-note heat-note">Showing snow remaining after 10 seconds of heat.</p>' : ''}
-      <ul class="melt-list">${creators.map(creator => `<li>
+      <ul class="melt-list">${meltWatch.map(creator => `<li>
         <a href="#creator/${creator.id}" class="melt-row">
           ${avatar(creator)}
           <span class="melt-id"><strong>${creator.name}</strong>${weather(creator)}</span>
@@ -259,9 +323,9 @@ function sidebar(current) {
 function render({ enter = false } = {}) {
   const [page, handle] = location.hash.slice(1).split('/');
   const creator = page === 'creator' && creators.find(item => item.id === handle);
-  const active = page === 'passes' || page === 'rank' ? page : 'feed';
+  if (!creator) activeList = Object.hasOwn(listLabels, page) ? page : 'feed';
   for (const link of document.querySelectorAll('[data-nav]')) {
-    if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
+    if (link.dataset.nav === activeList) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   document.querySelector('#balance').textContent = state.balance;
@@ -272,7 +336,7 @@ function render({ enter = false } = {}) {
 
   app.classList.toggle('is-entering', enter);
   disposeMedia();
-  app.innerHTML = creator ? profile(creator) : page === 'passes' ? passes() : page === 'rank' ? rank() : feed();
+  app.innerHTML = creator ? profile(creator) : ({ feed, creators: gallery, passes, rank })[activeList]();
   app.querySelectorAll('[data-media]').forEach(slot => slot.append(makeMedia(mediaPosts[Number(slot.dataset.media)])));
   aside.innerHTML = sidebar(creator);
   document.title = creator ? `${creator.name} (@${creator.handle}) · OnlyFlakes` : 'OnlyFlakes';
@@ -317,6 +381,11 @@ document.addEventListener('click', event => {
   }
   if (!creator) return;
 
+  if (action === 'shake') {
+    shakeGlobe();
+    announce(`You shook ${creator.name}’s globe.`);
+    return;
+  }
   if (action === 'like') {
     state.likes[id] = !state.likes[id];
   } else if (isMelted(creator)) {
@@ -337,6 +406,7 @@ document.addEventListener('click', event => {
   const next = app.querySelector(`button[data-action="${action}"][data-creator="${id}"]:not(:disabled)`);
   (next || app).focus({ preventScroll: true });
   if (action === 'like' && state.likes[id]) next?.classList.add('just-liked');
+  if (action === 'tip') shakeGlobe();
 });
 
 addEventListener('hashchange', () => {

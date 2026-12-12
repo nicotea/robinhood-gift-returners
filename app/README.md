@@ -8,10 +8,20 @@ Design context (audience, tone, palette, fonts) lives in [`../.impeccable.md`](.
 
 | Role | Edit |
 | --- | --- |
-| Art | `creators.png`, `assets/`, `app.css` and `anim.js` for portraits, clips, layout and effects. |
+| Art | `portraits/`, `assets/`, `app.css` and `anim.js` for portraits, clips, layout and effects. |
 | Brains | `app.js` for routes and saved state, `weather.js` for readings, `melt.js` for melt calculations and `media.js` for playback. |
 | Copy | `creators.js` for names, captions, members-only reveals and media entries. |
 | Deck | Keep the presentation walkthrough below current as screens and assets change. |
+
+## Creators and portraits
+
+Fourteen creators: seven snowmen and seven snowwomen. **Creators** in the navigation shows them all. On Home, the **After Dark** filter finds Birch Vice and Madame Rime. Subscribing unlocks each creator’s accessory reveal and, for snowwomen, four chalet photos posted one by one. Coco Flurry has melted, so her photos are public.
+
+Each profile has a snow globe. **Shake globe** is free, and tipping shakes it too. The motion respects reduced-motion settings.
+
+Portraits live in `portraits/`. Each sheet puts public looks on the top row and reveals on the bottom. A creator’s `sheet` and `column` in `creators.js` choose the tile. The sheets in `portraits/albums/` each hold four photos in a 2×2 grid.
+
+[See all 14 creators](all-creators-preview.webp) · [Preview the After Dark feed](after-dark-preview.webp) · [Preview a snow globe profile](snow-globe-preview.webp) · [Preview Coco’s archive](coco-archive-preview.webp)
 
 ## Add a media post
 

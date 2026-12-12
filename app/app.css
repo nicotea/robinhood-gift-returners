@@ -168,7 +168,7 @@ i[data-icon] svg { width: 100%; height: 100%; fill: none; stroke: currentColor; 
 .col-head h1 { font: 800 22px/1.1 var(--font-display); letter-spacing: -0.03em; text-transform: uppercase; }
 .col-count { font-size: 13px; color: var(--ink-soft); }
 
-.tabs { display: flex; gap: var(--space-2xs); }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .tabs button {
   min-height: 36px;
   padding: 0 var(--space-md);
@@ -182,27 +182,21 @@ i[data-icon] svg { width: 100%; height: 100%; fill: none; stroke: currentColor; 
 .tabs button:hover { color: var(--ink); border-color: var(--ink-faint); }
 .tabs button[aria-pressed="true"] { background: var(--blue-wash); border-color: transparent; color: var(--blue); }
 
-/* ---------- Creator art (sprite) ---------- */
-.art {
-  --x: 0%;
-  background: oklch(0.3 0.06 270) url("creators.png") no-repeat;
-  background-size: 300% auto;
-  background-position: var(--x) var(--y, 40%);
+/* ---------- Creator art (portrait sheets) ---------- */
+/* Each sheet has two rows; the tile keeps its ratio and covers the box, anchored near the face. */
+.art { position: relative; overflow: hidden; container-type: size; background: oklch(0.3 0.06 270); }
+.art-tile {
+  position: absolute;
+  top: var(--anchor, 22%);
+  left: 50%;
+  width: max(100%, calc(100cqh * var(--ratio) * var(--zoom, 1)));
+  aspect-ratio: var(--ratio);
+  transform: translate(-50%, calc(var(--anchor, 22%) * -1));
+  background: var(--sheet) var(--x) var(--y) / calc(var(--columns) * 100%) 200% no-repeat;
 }
-.art.frostina { --x: 0%; }
-.art.drift { --x: 50%; }
-.art.slush { --x: 100%; }
-
-.art.avatar { width: 100%; height: 100%; border-radius: 50%; background-size: 615% auto; }
-.art.avatar.frostina { --x: 11%; --y: 35%; }
-.art.avatar.drift { --x: 49%; --y: 26%; }
-.art.avatar.slush { --x: 89%; --y: 28%; }
-
-.art.cover-art { --y: 6%; }
-.art.post-art { --y: 42%; }
-.art.reveal-art { --y: 64%; }
-.art.frostina.post-art { --y: 38%; }
-.art.frostina.reveal-art { --y: 70%; }
+.art.avatar { width: 100%; height: 100%; border-radius: 50%; --zoom: 1.6; --anchor: 26%; }
+.art.cover-art { --anchor: 30%; }
+.art.post-art { --anchor: 20%; }
 
 /* Melted: a puddle with a carrot */
 .art.puddle {
@@ -641,3 +635,65 @@ button.act:hover, a.act:hover { background: var(--sunken); color: var(--ink); }
   .effect { animation: snow-pulse 0.6s var(--ease-out); }
 }
 @keyframes snow-pulse { 35% { transform: scale(1.02); } }
+
+/* ---------- After Dark ---------- */
+.chip.after-dark { --c: oklch(0.45 0.14 5); --c-bg: oklch(0.95 0.03 5); }
+.profile-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2xs); }
+
+/* ---------- Creators gallery ---------- */
+.gallery-group { padding-top: var(--space-lg); }
+.gallery-group .panel-title { margin: 0; padding-inline: var(--space-lg); }
+.gallery-group .card-grid { padding-top: var(--space-sm); }
+
+/* ---------- Snow globe ---------- */
+.globe-stage { display: grid; justify-items: center; padding: var(--space-md) 0 var(--space-xs); }
+.snow-globe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 260px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid oklch(1 0 0 / 0.6);
+  background: var(--blue-wash);
+  box-shadow: 0 6px 18px -6px oklch(0.3 0.08 250 / 0.35);
+  transform-origin: 50% 91%;
+}
+.snow-globe::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 1px 3px 6px oklch(1 0 0 / 0.55), inset -4px -8px 20px oklch(0.25 0.08 260 / 0.28);
+  background: linear-gradient(142deg, oklch(1 0 0 / 0.45) 1%, transparent 30%, transparent 58%, oklch(0.85 0.05 250 / 0.16) 95%);
+}
+.globe-art { width: 100%; height: 100%; }
+.globe-flurry {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 14% 42%, white 2px, transparent 3px),
+    radial-gradient(circle at 31% 21%, white 3px, transparent 4px),
+    radial-gradient(circle at 79% 24%, white 1px, transparent 2px),
+    radial-gradient(circle at 58% 51%, white 2px, transparent 3px),
+    radial-gradient(circle at 74% 67%, white 3px, transparent 4px),
+    radial-gradient(circle at 21% 71%, white 1px, transparent 2px),
+    radial-gradient(circle at 41% 83%, white 2px, transparent 3px),
+    radial-gradient(circle at 90% 47%, white 2px, transparent 3px),
+    radial-gradient(circle at 48% 30%, white 1px, transparent 2px);
+}
+.globe-base { position: relative; z-index: 1; margin-top: -10px; min-width: 150px; border-radius: 12px 12px 8px 8px; background: linear-gradient(var(--blue), oklch(0.42 0.13 245)); box-shadow: 0 6px 12px -4px oklch(0.3 0.1 250 / 0.4); }
+.globe-base button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 var(--space-md); color: var(--on-blue); font-size: 13px; font-weight: 700; }
+.globe-base button:focus-visible { outline-color: var(--on-blue); outline-offset: -4px; }
+
+/* ---------- Chalet photo posts ---------- */
+.media .post-art.album-art { aspect-ratio: 1.5; --anchor: 50%; }
+.album-post { padding-bottom: var(--space-md); }
+
+@media (max-width: 720px) {
+  .nav { grid-template-columns: repeat(4, 1fr); }
+  .gallery-group .panel-title { padding-inline: var(--space-md); }
+}
