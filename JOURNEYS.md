@@ -19,13 +19,12 @@ flowchart LR
     direction TB
     c1[Born with a starting mass] --> c2[Debuts in the feed]
     c2 --> c3{City temperature}
-    c3 -->|below -1°C| c4[Thriving]
-    c3 -->|-1 to 1°C| c5[Nervous]
-    c3 -->|above 1°C| c6[Melting]
-    c6 -->|mass reaches 0| c7[Melted]
+    c3 -->|below 0°C| c4[Frozen]
+    c3 -->|0°C and above| c5[Thawing]
+    c5 -->|mass reaches 0| c6[Melted]
   end
 
-  v6 -.->|+5% mass| c6
+  v6 -.->|+5% mass| c5
 ```
 
 Creators are ready-made characters. Letting people add their own snowperson ("creator mode") is a stretch goal and isn't shown here.
