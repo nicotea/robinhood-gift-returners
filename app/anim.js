@@ -26,7 +26,7 @@ export function startSnow() {
         canvas.height = h;
       }
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,.85)";
+      ctx.fillStyle = "rgba(96,160,214,.28)";
       for (const f of flakes) {
         ctx.beginPath();
         ctx.arc(

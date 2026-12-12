@@ -2,6 +2,8 @@
 
 From the repository root run `python3 -m http.server 4192 --bind 127.0.0.1` and open [the feed](http://127.0.0.1:4192/app/). Tips, balance and passes persist in the same browser. City estimates appear immediately and update when Open-Meteo responds.
 
+Design context (audience, tone, palette, fonts) lives in [`../.impeccable.md`](../.impeccable.md).
+
 ## Team files
 
 | Role | Edit |
