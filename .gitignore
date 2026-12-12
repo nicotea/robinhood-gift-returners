@@ -1,0 +1,6 @@
+# build scratch and tool caches
+trailer/build/
+video/.hyperframes/
+video/.thumbnails/
+node_modules/
+.DS_Store

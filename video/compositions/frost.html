@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #fr-scr { position: absolute; left: 416px; top: 76px; width: 448px; height: 928px; border-radius: 44px; overflow: hidden; }
+    #fr-svg { position: absolute; inset: 0; }
+    #fr-hint { position: absolute; left: 0; right: 0; top: 780px; text-align: center; font: 700 24px "Inter", sans-serif; color: #153b43; }
+  </style>
+  <div id="root" data-composition-id="frost" data-width="1920" data-height="1080">
+    <div id="fr-scr">
+      <svg id="fr-svg" viewBox="0 0 448 928" width="448" height="928">
+        <defs>
+          <filter id="fr-tex" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="4" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.93  0 0 0 0 0.97  0 0 0 0 0.98  0 0 0 1.4 -0.1" />
+          </filter>
+          <mask id="fr-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="448" height="928">
+            <rect width="448" height="928" fill="#fff" />
+            <path id="fr-wipe" d="M-20 330 C 80 300, 160 380, 230 340 S 380 300, 470 360" fill="none" stroke="#000" stroke-width="150" stroke-linecap="butt" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" />
+          </mask>
+        </defs>
+        <g mask="url(#fr-mask)" id="fr-layer">
+          <rect width="448" height="928" fill="#e8f2f3" opacity=".72" />
+          <rect width="448" height="928" filter="url(#fr-tex)" />
+        </g>
+      </svg>
+      <div id="fr-hint">nice and slow…</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#fr-layer", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+    tl.fromTo("#fr-wipe", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 4.2, ease: "sine.inOut" }, 0.6);
+    tl.fromTo("#fr-hint", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+    tl.to("#fr-hint", { opacity: 0, duration: 0.3 }, 4.6);
+    tl.to("#fr-layer", { opacity: 0, duration: 0.4, ease: "power2.in" }, 5.7);
+    window.__timelines["frost"] = tl;
+  </script>
+</template>

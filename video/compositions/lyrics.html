@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .ly { position: absolute; left: 960px; width: 640px; bottom: 190px; font: 800 64px/1.12 "Outfit", sans-serif; letter-spacing: -0.6px; color: #153b43; opacity: 0; visibility: hidden; overflow: visible; }
+    .ly span { display: inline-block; }
+    .ly .acc { color: #b84e17; }
+  </style>
+  <div id="root" data-composition-id="lyrics" data-width="1920" data-height="1080">
+    <!-- Lines and times come from the lyric track embedded in "Only Flakes.m4a" -->
+    <div class="ly" id="ly1"><span class="acc">Carrot's</span> <span>not</span> <span>for</span> <span>my</span> <span>nose</span> <span>tonight</span></div>
+    <div class="ly" id="ly2"><span>Grab</span> <span>my</span> <span class="acc">snowballs,</span> <span>tip</span> <span>me</span> <span>right</span></div>
+    <div class="ly" id="ly3"><span>Come</span> <span>in</span> <span>from</span> <span>the</span> <span>cold,</span> <span>baby,</span> <span>I'm</span> <span>already</span> <span class="acc">wet</span></div>
+    <div class="ly" id="ly4"><span class="acc">Melting</span> <span>from</span> <span>the</span> <span>bottom</span> <span>and</span> <span>we</span> <span>haven't</span> <span>started</span> <span>yet</span></div>
+    <div class="ly" id="ly5"><span class="acc">Only</span> <span class="acc">Flakes,</span> <span>baby,</span> <span>oh</span> <span>so</span> <span>cold</span></div>
+    <div class="ly" id="ly6"><span>Lick</span> <span>the</span> <span class="acc">frost</span> <span>off,</span> <span>nice</span> <span>and</span> <span>slow</span></div>
+    <div class="ly" id="ly7"><span class="acc">Only</span> <span class="acc">Flakes…</span> <span>make</span> <span>it</span> <span class="acc">snow</span></div>
+  </div>
+  <script>
+    const LINES = [
+      ["#ly1", 5.225, 11.607], ["#ly2", 11.607, 16.352], ["#ly3", 16.352, 19.548], ["#ly4", 19.548, 22.311],
+      ["#ly5", 22.311, 28.635], ["#ly6", 28.635, 34.774], ["#ly7", 34.774, 41.908],
+    ];
+    const tl = gsap.timeline({ paused: true });
+    LINES.forEach(([id, s, e]) => {
+      const start = s - 0.05, end = e - 0.02;
+      tl.set(id, { visibility: "visible", opacity: 1 }, start);
+      tl.fromTo(id + " span", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: "back.out(1.8)", stagger: 0.04 }, start);
+      tl.to(id, { opacity: 0, duration: 0.12, ease: "power2.in" }, end - 0.12);
+      tl.set(id, { opacity: 0, visibility: "hidden" }, end);
+    });
+    window.__timelines["lyrics"] = tl;
+  </script>
+</template>

@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #ml-scr { position: absolute; left: 416px; top: 76px; width: 448px; height: 928px; border-radius: 44px; overflow: hidden; background: #f3f7f6; font-family: "Inter", sans-serif; color: #153b43; }
+    #ml-water { position: absolute; left: 0; right: 0; bottom: 0; height: 928px; background: #8dbdc1; }
+    #ml-svg { position: absolute; left: 0; top: 300px; }
+    #ml-t1 { position: absolute; left: 0; right: 0; top: 140px; text-align: center; font: 800 64px "Outfit", sans-serif; letter-spacing: -1px; }
+    #ml-t2 { position: absolute; left: 0; right: 0; top: 220px; text-align: center; font-size: 26px; font-weight: 500; }
+    #ml-rip { position: absolute; left: 0; right: 0; top: 720px; text-align: center; font-size: 26px; color: #3e6670; }
+  </style>
+  <div id="root" data-composition-id="melted" data-width="1920" data-height="1080">
+    <div id="ml-scr">
+      <div id="ml-water"></div>
+      <svg id="ml-svg" viewBox="0 0 448 400" width="448" height="400">
+        <ellipse id="ml-pud" cx="224" cy="260" rx="190" ry="40" fill="#8dbdc1" />
+        <ellipse cx="200" cy="252" rx="120" ry="18" fill="#a9d0d3" />
+        <g id="ml-beret" transform="translate(290 236) rotate(18) scale(2.4)"><path d="M-31-17q-6-16 17-23t44 8q1 10-14 13z" fill="#ae4452" /></g>
+        <g id="ml-carrot"><path d="M110 262 L200 240 L118 276Z" fill="#e9853f" /></g>
+        <g fill="#293e44"><circle cx="170" cy="282" r="9" /><circle cx="236" cy="278" r="9" /><circle cx="262" cy="290" r="8" /></g>
+        <path d="M120 300 Q200 320 300 296" fill="none" stroke="#a73f49" stroke-width="14" stroke-linecap="round" />
+      </svg>
+      <div id="ml-t1">Melted.</div>
+      <div id="ml-t2">Gone but not forgotten.</div>
+      <div id="ml-rip">Coco Corniche · Geneva · 4°C</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ml-water", { yPercent: 100 }, { yPercent: 0, duration: 0.8, ease: "power2.inOut" }, 0);
+    tl.to("#ml-water", { yPercent: 100, duration: 0.6, ease: "power2.in" }, 1.0);
+    tl.fromTo("#ml-svg", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.3);
+    tl.fromTo("#ml-carrot", { rotation: -40, svgOrigin: "150 262" }, { rotation: 0, svgOrigin: "150 262", duration: 0.6, ease: "back.out(2)" }, 1.5);
+    tl.fromTo("#ml-t1", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 1.9);
+    tl.fromTo("#ml-t2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 2.4);
+    tl.fromTo("#ml-rip", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 2.8);
+    window.__timelines["melted"] = tl;
+  </script>
+</template>
