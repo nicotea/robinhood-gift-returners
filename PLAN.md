@@ -1,26 +1,23 @@
 # OnlyFlakes: instructions for the development team
 
-Based on the two journeys in [JOURNEYS.md](JOURNEYS.md), the design in [app/](app/) and the working code in [demo/](demo/).
+Based on the two journeys in [JOURNEYS.md](JOURNEYS.md) and the design in [app/](app/). Git workflow, content rules and timeline are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## The decision
+## The approach
 
-**Build in `demo/`, make it look and behave like `app/`.** `demo/` already has live weather, melting, tipping and subscriptions in separate files per role. `app/` is the design reference. Keep `main` runnable and merge small pull requests often.
+**Build in `app/`, the app we ship.** `demo/` is an earlier prototype: copy what you need from it, and start no new work there.
 
-Confirm this in the first five minutes, together with the numbers below.
+## What `app/` still needs
 
-## Where the two differ today
-
-| Topic | `app/` (design) | `demo/` (code) | Use |
+| Topic | `app/` today | Change to | Take from `demo/` |
 |---|---|---|---|
-| Creators | 4, with picture art | 7, drawn in SVG | The design's 4 |
-| Pages | Feed, profile, My passes, Leaderboard | Feed, profile, Leaderboard | Add My passes |
-| Feed layout | Post list with a Melt-o-Meter sidebar | Card grid | Design |
-| Starting snowballs | 30 | 75 | 30 |
-| One snowball adds | 5% mass | Up to 9% | 5% |
-| Weather | Sample values | Live, from Open-Meteo | Demo |
-| Locked post | Lock panel on the profile | Blurred post | Design |
-| Leaderboard | Most snow remaining | Longest survival | Design |
-| Mass after reload | Tips are kept | Resets to 86% | Keep it |
+| Code layout | Everything in `app.js` | One file per role (do this first) | Its file split |
+| Creator data | Inside `app.js` | `app/data/creators.json` | Mood quotes in `data/creators.json` |
+| Weather | Sample values | Live, from Open-Meteo | `weather.js` |
+| Melting | Mass changes only with tips | Falls with temperature | `melt.js` |
+| Temperature override | None | A demo control | Controls in `index.html` and `app.js` |
+| Video and animation | None | Optional, after the journeys work | `app.js`, `anim.js`, `assets/` |
+
+Keep the design's screens, 30 starting snowballs, +5% per snowball and the leaderboard by most snow remaining.
 
 ## Creators
 
@@ -60,7 +57,7 @@ Creators are ready-made characters. The app runs their life cycle.
 
 | Stage | Done when |
 |---|---|
-| Born | The creator loads from `demo/data/creators.json` with a starting mass |
+| Born | The creator loads from `app/data/creators.json` with a starting mass |
 | Debuts | Appears in the feed, profile and leaderboard |
 | Thriving, nervous, melting | The post text follows the mood |
 | Saved for now | A tip raises mass immediately |
@@ -70,14 +67,14 @@ Creators are ready-made characters. The app runs their life cycle.
 
 ## Tasks by role
 
-| Role | Files | Tasks |
-|---|---|---|
-| **Art** | `draw.js`, `anim.js`, `assets/` | Cut `creators.png` into three portraits, add the puddle, show them in place of the SVG drawings |
-| **Brains** | `weather.js`, `melt.js`, `store.js` | Apply the rules above, save mass and passes, keep the temperature override |
-| **Copy** | `data/creators.json`, `copy.js` | Replace the 7 creators with the 4, add a quote for each mood and the members-only post |
-| **Deck** | `app.js`, `styles.css`, `index.html` | Match the design, add the sidebar and My passes, change the leaderboard to most snow remaining, remove text that says "seven" |
+**Deck goes first:** split `app/app.js` into the files below, merge it, then everyone else starts. List the files in `app/README.md`. The split is a suggestion.
 
-Copy goes first: everyone else needs the new creator data.
+| Role | Suggested files in `app/` | Tasks |
+|---|---|---|
+| **Deck** | `app.js`, `index.html` | Split the code, keep the four screens working, add the override control, deploy |
+| **Brains** | `weather.js`, `melt.js`, `store.js` | Live weather, melting, saved mass and passes |
+| **Copy** | `data/creators.json` | Move the 4 creators there, add a quote for each mood |
+| **Art** | `assets/`, `app.css` | Add the puddle art, melt effects and styles |
 
 ## Backend
 
@@ -109,7 +106,7 @@ visitor = { id, balance: 30, passes: [] }
 
 **Rules for the server**
 
-- Seed creators from `demo/data/creators.json`.
+- Seed creators from `app/data/creators.json`.
 - Don't run a timer. On each read or tip, work out mass from `updatedAt` and the temperature, then save it.
 - Cache each city's Open-Meteo reading for 10 minutes. Fall back to the last value if the call fails.
 - Check and take the balance in one atomic step, so two quick taps can't spend the same snowball.
